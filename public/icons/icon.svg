@@ -1,50 +1,251 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="crispEdges">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
-      <stop offset="0%" stop-color="#101a3a" />
-      <stop offset="100%" stop-color="#050712" />
+    <radialGradient id="bg" cx="50%" cy="50%" r="68%">
+      <stop offset="0%" stop-color="#101c44" />
+      <stop offset="65%" stop-color="#05091a" />
+      <stop offset="100%" stop-color="#02040d" />
     </radialGradient>
-    <linearGradient id="hull" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#d4e0f5" />
-    </linearGradient>
-    <linearGradient id="redAccent" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ff4d5a" />
-      <stop offset="100%" stop-color="#d9162d" />
-    </linearGradient>
-    <linearGradient id="blueCanopy" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#60d5ff" />
-      <stop offset="100%" stop-color="#1968e6" />
-    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="56%" r="38%">
+      <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#38e8ff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="scan" width="4" height="8" patternUnits="userSpaceOnUse">
+      <rect width="4" height="3" fill="#000000" opacity="0.16" />
+    </pattern>
   </defs>
-  <rect width="512" height="512" rx="96" fill="url(#bg)" />
-  <!-- Stars -->
-  <circle cx="96" cy="96" r="4" fill="#ffe169" opacity="0.9" />
-  <circle cx="420" cy="118" r="5" fill="#6ee7ff" opacity="0.85" />
-  <circle cx="404" cy="400" r="4" fill="#ff6b8b" opacity="0.85" />
-  <circle cx="110" cy="414" r="3.5" fill="#ffffff" opacity="0.8" />
-  <circle cx="170" cy="150" r="2.5" fill="#a5b4fc" opacity="0.7" />
-  <circle cx="350" cy="170" r="2.5" fill="#fde047" opacity="0.75" />
+  <rect width="512" height="512" fill="url(#bg)" />
+  <rect width="512" height="512" fill="url(#aura)" />
 
-  <!-- Classic Vector Galaga Fighter -->
-  <g transform="translate(256 266)">
-    <!-- Outer swept wings -->
-    <path d="M-24,-40 L-138,54 L-138,118 L-96,118 L-96,82 L-30,44 Z" fill="url(#hull)" />
-    <path d="M24,-40 L138,54 L138,118 L96,118 L96,82 L30,44 Z" fill="url(#hull)" />
-    <!-- Wingtip red cannons -->
-    <path d="M-138,16 L-120,16 L-116,74 L-138,74 Z" fill="url(#redAccent)" />
-    <path d="M138,16 L120,16 L116,74 L138,74 Z" fill="url(#redAccent)" />
-    <!-- Mid-wing red chevrons -->
-    <path d="M-34,-2 L-82,38 L-82,82 L-48,82 L-48,48 L-28,28 Z" fill="url(#redAccent)" />
-    <path d="M34,-2 L82,38 L82,82 L48,82 L48,48 L28,28 Z" fill="url(#redAccent)" />
-    <!-- Central fuselage -->
-    <path d="M0,-166 L26,-92 L34,62 L52,96 L22,96 L14,122 L-14,122 L-22,96 L-52,96 L-34,62 L-26,-92 Z" fill="url(#hull)" />
-    <!-- Nose red tip -->
-    <path d="M0,-166 L12,-124 L-12,-124 Z" fill="url(#redAccent)" />
-    <!-- Blue cockpit -->
-    <path d="M0,-76 L16,-24 L12,26 L-12,26 L-16,-24 Z" fill="url(#blueCanopy)" />
-    <!-- Engine glow -->
-    <ellipse cx="0" cy="134" rx="18" ry="10" fill="#38bdf8" opacity="0.85" />
-    <ellipse cx="0" cy="132" rx="10" ry="6" fill="#ffffff" />
+  <g fill="#38e8ff" opacity="0.45">
+    <rect x="28" y="28" width="36" height="8" />
+    <rect x="28" y="28" width="8" height="36" />
+    <rect x="448" y="28" width="36" height="8" />
+    <rect x="476" y="28" width="8" height="36" />
+    <rect x="28" y="476" width="36" height="8" />
+    <rect x="28" y="448" width="8" height="36" />
+    <rect x="448" y="476" width="36" height="8" />
+    <rect x="476" y="448" width="8" height="36" />
   </g>
+  <rect x="48" y="64" width="10" height="10" fill="#ffe147" opacity="1" />
+  <rect x="432" y="80" width="10" height="10" fill="#38e8ff" opacity="1" />
+  <rect x="96" y="144" width="8" height="8" fill="#ffffff" opacity="0.65" />
+  <rect x="400" y="176" width="10" height="10" fill="#ff4d6d" opacity="0.85" />
+  <rect x="64" y="336" width="8" height="8" fill="#a5b4fc" opacity="0.8" />
+  <rect x="448" y="352" width="10" height="10" fill="#ffe147" opacity="0.9" />
+  <rect x="80" y="432" width="10" height="10" fill="#38e8ff" opacity="0.9" />
+  <rect x="416" y="432" width="10" height="10" fill="#ffffff" opacity="0.85" />
+  <rect x="160" y="80" width="8" height="8" fill="#ff4d6d" opacity="0.7" />
+  <rect x="352" y="96" width="8" height="8" fill="#86efac" opacity="0.75" />
+  <rect x="176" y="448" width="8" height="8" fill="#ffe147" opacity="0.65" />
+  <rect x="336" y="448" width="8" height="8" fill="#a5b4fc" opacity="0.75" />
+  <rect x="250" y="46" width="12" height="12" fill="#ff2e4c" />
+  <rect x="250" y="58" width="12" height="12" fill="#f6faff" />
+  <rect x="250" y="70" width="12" height="12" fill="#f6faff" />
+  <rect x="238" y="82" width="12" height="12" fill="#38bdf8" />
+  <rect x="250" y="82" width="12" height="12" fill="#f6faff" />
+  <rect x="262" y="82" width="12" height="12" fill="#38bdf8" />
+  <rect x="226" y="428" width="20" height="20" fill="#38e8ff" />
+  <rect x="246" y="428" width="20" height="20" fill="#38e8ff" />
+  <rect x="266" y="428" width="20" height="20" fill="#38e8ff" />
+  <rect x="226" y="448" width="20" height="20" fill="#38e8ff" />
+  <rect x="246" y="448" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="448" width="20" height="20" fill="#38e8ff" />
+  <rect x="246" y="468" width="20" height="20" fill="#38e8ff" />
+  <rect x="246" y="128" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="145" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="148" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="165" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="168" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="185" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="188" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="205" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="188" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="205" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="188" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="205" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="208" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="225" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="208" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="225" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="208" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="225" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="228" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="245" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="228" width="20" height="20" fill="#38bdf8" />
+  <rect x="246" y="245" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="228" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="245" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="248" width="20" height="20" fill="#ff2e4c" />
+  <rect x="166" y="265" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="248" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="265" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="248" width="20" height="20" fill="#38bdf8" />
+  <rect x="246" y="265" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="248" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="265" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="248" width="20" height="20" fill="#ff2e4c" />
+  <rect x="326" y="265" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="268" width="20" height="20" fill="#f6faff" />
+  <rect x="166" y="285" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="268" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="285" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="268" width="20" height="20" fill="#ff2e4c" />
+  <rect x="246" y="285" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="268" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="285" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="268" width="20" height="20" fill="#f6faff" />
+  <rect x="326" y="285" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="288" width="20" height="20" fill="#ff2e4c" />
+  <rect x="106" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="166" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="288" width="20" height="20" fill="#f6faff" />
+  <rect x="326" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="288" width="20" height="20" fill="#ff2e4c" />
+  <rect x="386" y="305" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="106" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="166" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="186" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="186" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="308" width="20" height="20" fill="#ff2e4c" />
+  <rect x="226" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="308" width="20" height="20" fill="#ff2e4c" />
+  <rect x="266" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="306" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="306" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="326" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="308" width="20" height="20" fill="#f6faff" />
+  <rect x="386" y="325" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="106" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="146" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="146" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="166" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="186" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="186" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="328" width="20" height="20" fill="#ff2e4c" />
+  <rect x="246" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="306" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="306" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="326" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="346" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="346" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="328" width="20" height="20" fill="#f6faff" />
+  <rect x="386" y="345" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="106" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="126" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="126" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="146" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="146" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="166" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="186" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="186" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="348" width="20" height="20" fill="#ff2e4c" />
+  <rect x="246" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="306" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="306" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="326" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="346" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="346" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="366" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="366" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="348" width="20" height="20" fill="#f6faff" />
+  <rect x="386" y="365" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="106" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="126" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="126" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="146" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="146" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="166" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="166" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="326" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="326" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="346" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="346" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="366" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="366" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="368" width="20" height="20" fill="#f6faff" />
+  <rect x="386" y="385" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="106" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="126" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="126" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="226" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="226" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="246" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="246" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="266" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="266" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="366" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="366" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="388" width="20" height="20" fill="#f6faff" />
+  <rect x="386" y="405" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="106" y="408" width="20" height="20" fill="#f6faff" />
+  <rect x="106" y="425" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="408" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="425" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="408" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="425" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="386" y="408" width="20" height="20" fill="#f6faff" />
+  <rect x="386" y="425" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="206" y="428" width="20" height="20" fill="#f6faff" />
+  <rect x="206" y="445" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect x="286" y="428" width="20" height="20" fill="#f6faff" />
+  <rect x="286" y="445" width="20" height="3" fill="#000000" opacity="0.16" />
+  <rect width="512" height="512" fill="url(#scan)" />
 </svg>

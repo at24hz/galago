@@ -29,7 +29,7 @@ import {
 
 const HIGH_SCORE_KEY = 'galago_high_score_v1';
 const PLAYER_SPEED = 196;
-const PLAYER_BULLET_SPEED = 675; // +50% projectile speed over classic 450
+const PLAYER_BULLET_SPEED = 880; // +30% faster over previous 675
 const INITIAL_LIVES = 5;
 
 export class GalagaEngine {
@@ -663,7 +663,7 @@ export class GalagaEngine {
     const wantsFire = input.firePressed || ((input.fireHeld || input.autoFire) && this.fireCooldown <= 0);
     if (wantsFire && this.fireCooldown <= 0) {
       const activePlayerBullets = this.bullets.filter((b) => b.fromPlayer).length;
-      const maxBullets = this.player.dual ? 6 : 3; // +50% volley capacity to match +50% fire rate
+      const maxBullets = this.player.dual ? 8 : 4; // +30% volley capacity to match +30% fire rate
       const needed = this.player.dual ? 2 : 1;
 
       if (activePlayerBullets + needed <= maxBullets) {
@@ -685,7 +685,7 @@ export class GalagaEngine {
           this.shotsFired += 1;
         }
         this.sound.playShot(this.player.dual);
-        this.fireCooldown = input.firePressed ? 0.05 : 0.11; // +50% faster fire cadence
+        this.fireCooldown = input.firePressed ? 0.038 : 0.084; // +30% faster fire cadence
       }
     }
   }

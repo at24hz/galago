@@ -51,15 +51,43 @@ function bootstrap(): void {
     };
   };
 
+  const arcadeShell = document.getElementById('app') as HTMLElement | null;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  const isIOSStandalone =
+    nav.standalone === true ||
+    (window.matchMedia('(display-mode: standalone)').matches &&
+      /iPhone|iPad|iPod/i.test(navigator.userAgent));
+
   let cssWidth = GAME_W;
   let cssHeight = GAME_H;
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
 
   const resizeCanvas = (): void => {
+    const isPortrait = window.innerHeight >= window.innerWidth;
+    const isPortraitMobile = window.innerWidth < 720 && isPortrait;
+
+    // On iOS standalone PWA with black-translucent status bar, window.innerHeight can be shorter
+    // than physical screen height by safe-area-inset-top (~59px), creating a white bottom gap.
+    // Expand the container & canvas directly to the full physical screen height.
+    if (isIOSStandalone && isPortraitMobile && arcadeShell) {
+      const screenPortraitW = Math.min(window.screen.width, window.screen.height);
+      const screenPortraitH = Math.max(window.screen.width, window.screen.height);
+      const matchesScreen = Math.abs(window.innerWidth - screenPortraitW) <= 8;
+      const targetFullH = matchesScreen
+        ? Math.max(window.innerHeight, screenPortraitH)
+        : window.innerHeight;
+      arcadeShell.style.height = `${targetFullH}px`;
+      document.documentElement.style.height = `${targetFullH}px`;
+      document.body.style.height = `${targetFullH}px`;
+    } else if (arcadeShell) {
+      arcadeShell.style.height = '';
+      document.documentElement.style.height = '';
+      document.body.style.height = '';
+    }
+
     const rect = bezel.getBoundingClientRect();
     const maxW = Math.max(200, rect.width);
     const maxH = Math.max(300, rect.height);
-    const isPortraitMobile = window.innerWidth < 720 && maxH >= maxW;
 
     let w: number;
     let h: number;
@@ -69,7 +97,7 @@ function bootstrap(): void {
       // Fill 100% edge-to-edge on portrait phones (zero white/black margins)
       w = maxW;
       h = maxH;
-      targetLogicalH = Math.round(Math.max(540, Math.min(960, GAME_W * (maxH / maxW))));
+      targetLogicalH = Math.round(Math.max(540, Math.min(980, GAME_W * (maxH / maxW))));
     } else {
       targetLogicalH = Math.round(Math.max(540, Math.min(780, GAME_W * (maxH / maxW))));
       const aspect = GAME_W / targetLogicalH;

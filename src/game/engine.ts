@@ -98,7 +98,9 @@ export class GalagaEngine {
   }
 
   private getPlayH(): number {
-    return Math.max(360, this.gameH - TOUCH_ZONE_H - this.safeBottom);
+    // Keep only compact home-indicator clearance so the battlefield expands as low as possible
+    const bottomReserve = Math.min(18, Math.round(this.safeBottom * 0.55));
+    return Math.max(360, this.gameH - TOUCH_ZONE_H - bottomReserve);
   }
 
   private getPlayerY(): number {
@@ -106,7 +108,7 @@ export class GalagaEngine {
   }
 
   public setViewportSize(h: number, safeTop = 0, safeBottom = 0): void {
-    const nextH = Math.max(540, Math.min(960, Math.round(h)));
+    const nextH = Math.max(540, Math.min(980, Math.round(h)));
     const nextTop = Math.max(0, Math.min(90, Math.round(safeTop)));
     const nextBot = Math.max(0, Math.min(70, Math.round(safeBottom)));
     if (nextH === this.gameH && nextTop === this.safeTop && nextBot === this.safeBottom) {

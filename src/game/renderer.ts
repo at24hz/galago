@@ -488,12 +488,13 @@ export class VectorRenderer {
     ctx.fillStyle = state.pointerActive ? 'rgba(56, 232, 255, 0.7)' : 'rgba(56, 232, 255, 0.3)';
     ctx.fillRect(0, topY, GAME_W, 1.5);
 
-    // Inner framed slide pad positioned comfortably above safeBottom (home indicator)
-    const usableH = Math.max(44, h - state.safeBottom);
+    // Inner framed slide pad extends close to the bottom edge with minimal home-bar clearance
+    const bottomClear = Math.min(16, Math.round(state.safeBottom * 0.5));
+    const usableH = Math.max(46, h - bottomClear);
     const padX = 12;
-    const padY = topY + 10;
+    const padY = topY + 8;
     const padW = GAME_W - 24;
-    const padH = Math.max(38, usableH - 18);
+    const padH = Math.max(42, usableH - 14);
 
     ctx.fillStyle = state.pointerActive
       ? 'rgba(18, 36, 74, 0.52)'

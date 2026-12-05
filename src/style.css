@@ -1,9 +1,13 @@
 :root {
-  --bg-deep: #030510;
+  --bg-deep: #02040d;
   --bezel-border: #1d2a4a;
   --accent-cyan: #38e8ff;
   --accent-yellow: #ffd43b;
   --text-light: #e9f1ff;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
 }
 
 * {
@@ -13,12 +17,16 @@
 
 html,
 body {
+  position: fixed;
+  inset: 0;
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
+  min-height: 100lvh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, #0c1430 0%, var(--bg-deep) 72%);
+  background-color: var(--bg-deep);
+  background: var(--bg-deep);
   color: var(--text-light);
   font-family:
     'Segoe UI',
@@ -28,16 +36,18 @@ body {
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 .arcade-shell {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background-color: var(--bg-deep);
 }
 
 .cabinet-frame {
@@ -52,8 +62,8 @@ body {
 
 .top-toolbar {
   position: fixed;
-  top: max(8px, env(safe-area-inset-top, 8px));
-  right: max(10px, env(safe-area-inset-right, 10px));
+  top: calc(var(--sat) + 6px);
+  right: calc(var(--sar) + 10px);
   z-index: 20;
   display: flex;
   align-items: center;
@@ -63,7 +73,7 @@ body {
 .tool-btn {
   appearance: none;
   border: 1px solid rgba(56, 232, 255, 0.28);
-  background: rgba(8, 13, 28, 0.7);
+  background: rgba(6, 10, 24, 0.72);
   color: var(--text-light);
   border-radius: 999px;
   height: 32px;
@@ -115,22 +125,27 @@ body {
 
 #game-canvas {
   display: block;
-  background: #02030a;
-  box-shadow:
-    0 0 0 1px rgba(56, 232, 255, 0.12),
-    0 18px 50px rgba(0, 0, 0, 0.75);
+  background: var(--bg-deep);
   touch-action: none;
   cursor: crosshair;
 }
 
 @media (min-width: 720px) {
+  body {
+    background: radial-gradient(circle at 50% 25%, #0c1430 0%, var(--bg-deep) 72%);
+  }
+
   .arcade-shell {
     padding: 8px;
+    background: transparent;
   }
 
   #game-canvas {
     border-radius: 12px;
     border: 1.5px solid var(--bezel-border);
+    box-shadow:
+      0 0 0 1px rgba(56, 232, 255, 0.12),
+      0 18px 50px rgba(0, 0, 0, 0.75);
   }
 }
 
@@ -141,7 +156,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(3, 5, 16, 0.72);
+  background: rgba(2, 4, 13, 0.74);
   backdrop-filter: blur(4px);
 }
 

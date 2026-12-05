@@ -129,14 +129,15 @@ export class VectorRenderer {
     this.drawHud(state);
 
     // Center Overlays inside battlefield
+    const contentMidY = state.safeTop + (playH - state.safeTop) * 0.5;
     if (state.phase === 'title') {
-      this.drawTitleScreen(state.time, playH);
+      this.drawTitleScreen(state.time, contentMidY);
     } else if (state.phase === 'challenge_results' && state.challengeSummary) {
-      this.drawChallengeResults(state, playH);
+      this.drawChallengeResults(state, contentMidY);
     } else if (state.phase === 'game_over') {
-      this.drawGameOver(state, playH);
+      this.drawGameOver(state, contentMidY);
     } else if (state.bannerTimer > 0 && state.bannerText) {
-      this.drawCenterBanner(state.bannerText, state.bannerSubtext, state.bannerColor, playH);
+      this.drawCenterBanner(state.bannerText, state.bannerSubtext, state.bannerColor, contentMidY);
     }
 
     ctx.restore();
@@ -422,26 +423,28 @@ export class VectorRenderer {
         ? Math.floor(state.time * 3.5) % 2 === 0
         : true;
 
+    const hudTop = state.safeTop + 8;
+
     ctx.font = '900 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.textBaseline = 'top';
 
     if (blink1Up) {
       ctx.fillStyle = '#ff3550';
       ctx.textAlign = 'left';
-      ctx.fillText('1UP', 20, 8);
+      ctx.fillText('1UP', 20, hudTop);
     }
 
     ctx.fillStyle = '#ff3550';
     ctx.textAlign = 'center';
-    ctx.fillText('HIGH SCORE', GAME_W / 2, 8);
+    ctx.fillText('HIGH SCORE', GAME_W / 2, hudTop);
 
     ctx.font = '800 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.fillStyle = '#f8fbff';
     ctx.textAlign = 'left';
-    ctx.fillText(String(state.score).padStart(2, '0'), 18, 22);
+    ctx.fillText(String(state.score).padStart(2, '0'), 18, hudTop + 14);
 
     ctx.textAlign = 'center';
-    ctx.fillText(String(Math.max(state.highScore, state.score)), GAME_W / 2, 22);
+    ctx.fillText(String(Math.max(state.highScore, state.score)), GAME_W / 2, hudTop + 14);
 
     // Lives (left) & Stage Flags (right) right above the lower touch zone
     const hudBottomY = state.playH - 16;
@@ -477,7 +480,7 @@ export class VectorRenderer {
     // Console backdrop
     const padGrad = ctx.createLinearGradient(0, topY, 0, state.gameH);
     padGrad.addColorStop(0, '#070c1f');
-    padGrad.addColorStop(1, '#040713');
+    padGrad.addColorStop(1, '#02040d');
     ctx.fillStyle = padGrad;
     ctx.fillRect(0, topY, GAME_W, h);
 
@@ -485,11 +488,12 @@ export class VectorRenderer {
     ctx.fillStyle = state.pointerActive ? 'rgba(56, 232, 255, 0.7)' : 'rgba(56, 232, 255, 0.3)';
     ctx.fillRect(0, topY, GAME_W, 1.5);
 
-    // Inner framed slide pad
+    // Inner framed slide pad positioned comfortably above safeBottom (home indicator)
+    const usableH = Math.max(44, h - state.safeBottom);
     const padX = 12;
     const padY = topY + 10;
     const padW = GAME_W - 24;
-    const padH = Math.max(36, h - 18);
+    const padH = Math.max(38, usableH - 18);
 
     ctx.fillStyle = state.pointerActive
       ? 'rgba(18, 36, 74, 0.52)'
@@ -592,10 +596,9 @@ export class VectorRenderer {
     }
   }
 
-  private drawTitleScreen(time: number, playH: number): void {
+  private drawTitleScreen(time: number, midY: number): void {
     const ctx = this.ctx;
-    const midY = playH * 0.5;
-    const offsetY = midY - 228;
+    const offsetY = midY - 236;
     ctx.save();
 
     // Retro arcade GALAGO logo
@@ -683,7 +686,7 @@ export class VectorRenderer {
     ctx.restore();
   }
 
-  private drawCenterBanner(text: string, subtext: string, color: string, playH: number): void {
+  private drawCenterBanner(text: string, subtext: string, color: string, midY: number): void {
     const ctx = this.ctx;
     ctx.save();
     ctx.textAlign = 'center';
@@ -694,21 +697,21 @@ export class VectorRenderer {
 
     ctx.font = '900 18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.fillStyle = color;
-    ctx.fillText(text, GAME_W / 2, playH * 0.48);
+    ctx.fillText(text, GAME_W / 2, midY - 8);
 
     if (subtext) {
       ctx.font = '700 12px ui-monospace, monospace';
       ctx.fillStyle = '#f8fbff';
-      ctx.fillText(subtext, GAME_W / 2, playH * 0.48 + 24);
+      ctx.fillText(subtext, GAME_W / 2, midY + 16);
     }
     ctx.restore();
   }
 
-  private drawChallengeResults(state: RenderSnapshot, playH: number): void {
+  private drawChallengeResults(state: RenderSnapshot, midY: number): void {
     const s = state.challengeSummary;
     if (!s) return;
     const ctx = this.ctx;
-    const baseY = playH * 0.44;
+    const baseY = midY - 24;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -735,9 +738,9 @@ export class VectorRenderer {
     ctx.restore();
   }
 
-  private drawGameOver(state: RenderSnapshot, playH: number): void {
+  private drawGameOver(state: RenderSnapshot, midY: number): void {
     const ctx = this.ctx;
-    const topY = playH * 0.5 - 112;
+    const topY = midY - 112;
     ctx.save();
 
     ctx.fillStyle = 'rgba(3, 5, 16, 0.8)';

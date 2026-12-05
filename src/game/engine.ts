@@ -35,6 +35,8 @@ const INITIAL_LIVES = 5;
 export class GalagaEngine {
   private sound: GalagaSound;
   private gameH = GAME_H;
+  private safeTop = 0;
+  private safeBottom = 0;
 
   private phase: GamePhase = 'title';
   private paused = false;
@@ -96,21 +98,38 @@ export class GalagaEngine {
   }
 
   private getPlayH(): number {
-    return this.gameH - TOUCH_ZONE_H;
+    return Math.max(360, this.gameH - TOUCH_ZONE_H - this.safeBottom);
   }
 
   private getPlayerY(): number {
     return this.getPlayH() - 46;
   }
 
-  public setViewportHeight(h: number): void {
-    const nextH = Math.max(540, Math.min(750, Math.round(h)));
-    if (nextH === this.gameH) return;
+  public setViewportSize(h: number, safeTop = 0, safeBottom = 0): void {
+    const nextH = Math.max(540, Math.min(960, Math.round(h)));
+    const nextTop = Math.max(0, Math.min(90, Math.round(safeTop)));
+    const nextBot = Math.max(0, Math.min(70, Math.round(safeBottom)));
+    if (nextH === this.gameH && nextTop === this.safeTop && nextBot === this.safeBottom) {
+      return;
+    }
     const oldPlayH = this.getPlayH();
+    const oldTop = this.safeTop;
     this.gameH = nextH;
+    this.safeTop = nextTop;
+    this.safeBottom = nextBot;
     const newPlayH = this.getPlayH();
     const ratio = newPlayH / Math.max(1, oldPlayH);
+    const deltaTop = this.safeTop - oldTop;
+
     this.player.y = this.getPlayerY();
+    if (deltaTop !== 0) {
+      for (const e of this.enemies) {
+        e.baseFormY += deltaTop;
+        if (e.state === 'formation') {
+          e.y += deltaTop;
+        }
+      }
+    }
     for (const s of this.stars) {
       s.y = (s.y * ratio) % newPlayH;
     }
@@ -315,7 +334,7 @@ export class GalagaEngine {
     const colSpacing = 27.5;
     const rowSpacing = 25;
     const leftX = GAME_W / 2 - 4.5 * colSpacing;
-    const topY = 82;
+    const topY = this.safeTop + 76;
 
     interface SlotDef {
       type: EnemyType;
@@ -481,7 +500,7 @@ export class GalagaEngine {
 
   private getFormationPosition(enemy: Enemy): { x: number; y: number } {
     const cx = GAME_W / 2;
-    const cy = 132;
+    const cy = this.safeTop + 130;
     if (!this.formationFormed) {
       const sway = Math.sin(this.formationTime * 1.45) * 18;
       return { x: enemy.baseFormX + sway, y: enemy.baseFormY };
@@ -1604,6 +1623,8 @@ export class GalagaEngine {
     return {
       gameH: this.gameH,
       playH: this.getPlayH(),
+      safeTop: this.safeTop,
+      safeBottom: this.safeBottom,
       phase: this.phase,
       paused: this.paused,
       pointerActive: this.pointerActive,

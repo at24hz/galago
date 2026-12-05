@@ -37,6 +37,20 @@ function bootstrap(): void {
     engine.setPointerActive(pointerFireHeld);
   };
 
+  // Probe exact iOS/Android CSS safe-area insets in px
+  const safeProbe = document.createElement('div');
+  safeProbe.style.cssText =
+    'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+  document.body.appendChild(safeProbe);
+
+  const readSafeInsetsCss = (): { top: number; bottom: number } => {
+    const cs = getComputedStyle(safeProbe);
+    return {
+      top: Number.parseFloat(cs.paddingTop) || 0,
+      bottom: Number.parseFloat(cs.paddingBottom) || 0,
+    };
+  };
+
   let cssWidth = GAME_W;
   let cssHeight = GAME_H;
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -45,24 +59,39 @@ function bootstrap(): void {
     const rect = bezel.getBoundingClientRect();
     const maxW = Math.max(200, rect.width);
     const maxH = Math.max(300, rect.height);
+    const isPortraitMobile = window.innerWidth < 720 && maxH >= maxW;
 
-    // Dynamically expand logical height (including dedicated 74px lower touch zone)
-    const targetLogicalH = Math.round(
-      Math.max(540, Math.min(750, GAME_W * (maxH / maxW))),
-    );
-    engine.setViewportHeight(targetLogicalH);
+    let w: number;
+    let h: number;
+    let targetLogicalH: number;
 
-    const aspect = GAME_W / targetLogicalH;
-    let w = maxW;
-    let h = w / aspect;
-    if (h > maxH) {
+    if (isPortraitMobile) {
+      // Fill 100% edge-to-edge on portrait phones (zero white/black margins)
+      w = maxW;
       h = maxH;
-      w = h * aspect;
+      targetLogicalH = Math.round(Math.max(540, Math.min(960, GAME_W * (maxH / maxW))));
+    } else {
+      targetLogicalH = Math.round(Math.max(540, Math.min(780, GAME_W * (maxH / maxW))));
+      const aspect = GAME_W / targetLogicalH;
+      w = maxW;
+      h = w / aspect;
+      if (h > maxH) {
+        h = maxH;
+        w = h * aspect;
+      }
     }
 
-    cssWidth = Math.floor(w);
-    cssHeight = Math.floor(h);
+    cssWidth = Math.ceil(w);
+    cssHeight = Math.ceil(h);
     dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    const safeCss = readSafeInsetsCss();
+    const scaleToLogical = targetLogicalH / Math.max(1, cssHeight);
+    engine.setViewportSize(
+      targetLogicalH,
+      safeCss.top * scaleToLogical,
+      safeCss.bottom * scaleToLogical,
+    );
 
     canvas.style.width = `${cssWidth}px`;
     canvas.style.height = `${cssHeight}px`;
@@ -74,6 +103,7 @@ function bootstrap(): void {
   const resizeObserver = new ResizeObserver(resizeCanvas);
   resizeObserver.observe(bezel);
   window.addEventListener('resize', resizeCanvas);
+  window.visualViewport?.addEventListener('resize', resizeCanvas);
 
   // Toolbar & Pause Menu Controls
   const btnSound = document.getElementById('btn-sound') as HTMLButtonElement | null;

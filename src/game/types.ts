@@ -174,6 +174,8 @@ export interface ChallengeSummary {
 export interface RenderSnapshot {
   gameH: number;
   playH: number;
+  safeTop: number;
+  safeBottom: number;
   phase: GamePhase;
   paused: boolean;
   pointerActive: boolean;

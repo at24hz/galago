@@ -1,4 +1,4 @@
-import { GAME_H, GAME_W, Vec2 } from './types';
+import { GAME_W, Vec2 } from './types';
 
 /** Catmull-Rom spline sampler with uniform arc-length resampling for silky constant-speed flight */
 export function buildSmoothPath(controlPoints: Vec2[], samplesPerSegment = 18): Vec2[] {
@@ -111,196 +111,195 @@ export function evaluatePath(path: Vec2[], progressPx: number): {
   return { x, y, angle, done: false };
 }
 
-/** 5 Classic Galaga Stage Entry Wave Choreographies */
-export function buildEntryPath(wave: number, side: -1 | 1, dest: Vec2): Vec2[] {
+/** 5 Classic Galaga Stage Entry Wave Choreographies scaled to viewport height */
+export function buildEntryPath(wave: number, side: -1 | 1, dest: Vec2, gameH: number): Vec2[] {
   const cx = GAME_W / 2;
+  const sy = gameH / 480;
 
   if (wave === 0) {
-    // Wave 1: Top-center twin streams curving out and looping up into formation
     return buildSmoothPath([
       { x: cx + side * 22, y: -24 },
-      { x: cx + side * 44, y: 110 },
-      { x: cx + side * 128, y: 240 },
-      { x: cx + side * 96, y: 318 },
-      { x: cx + side * 20, y: 274 },
-      { x: cx - side * 16, y: 196 },
+      { x: cx + side * 44, y: 110 * sy },
+      { x: cx + side * 128, y: 240 * sy },
+      { x: cx + side * 96, y: 318 * sy },
+      { x: cx + side * 20, y: 274 * sy },
+      { x: cx - side * 16, y: 196 * sy },
       dest,
     ]);
   }
 
   if (wave === 1) {
-    // Wave 2: Bottom-left sweeping dramatic center loop (Bosses + Butterflies)
     return buildSmoothPath([
-      { x: -24, y: 372 },
-      { x: 96, y: 342 },
-      { x: 186, y: 270 },
-      { x: 152, y: 204 },
-      { x: 76, y: 244 },
-      { x: 108, y: 312 },
-      { x: 196, y: 222 },
+      { x: -24, y: 372 * sy },
+      { x: 96, y: 342 * sy },
+      { x: 186, y: 270 * sy },
+      { x: 152, y: 204 * sy },
+      { x: 76, y: 244 * sy },
+      { x: 108, y: 312 * sy },
+      { x: 196, y: 222 * sy },
       dest,
     ]);
   }
 
   if (wave === 2) {
-    // Wave 3: Bottom-right mirrored sweeping center loop
     return buildSmoothPath([
-      { x: GAME_W + 24, y: 372 },
-      { x: GAME_W - 96, y: 342 },
-      { x: GAME_W - 186, y: 270 },
-      { x: GAME_W - 152, y: 204 },
-      { x: GAME_W - 76, y: 244 },
-      { x: GAME_W - 108, y: 312 },
-      { x: GAME_W - 196, y: 222 },
+      { x: GAME_W + 24, y: 372 * sy },
+      { x: GAME_W - 96, y: 342 * sy },
+      { x: GAME_W - 186, y: 270 * sy },
+      { x: GAME_W - 152, y: 204 * sy },
+      { x: GAME_W - 76, y: 244 * sy },
+      { x: GAME_W - 108, y: 312 * sy },
+      { x: GAME_W - 196, y: 222 * sy },
       dest,
     ]);
   }
 
   if (wave === 3) {
-    // Wave 4: Top-right swooping arc into formation
     return buildSmoothPath([
       { x: GAME_W - 44, y: -26 },
-      { x: GAME_W - 64, y: 120 },
-      { x: GAME_W - 150, y: 240 },
-      { x: GAME_W - 72, y: 296 },
-      { x: GAME_W - 36, y: 210 },
+      { x: GAME_W - 64, y: 120 * sy },
+      { x: GAME_W - 150, y: 240 * sy },
+      { x: GAME_W - 72, y: 296 * sy },
+      { x: GAME_W - 36, y: 210 * sy },
       dest,
     ]);
   }
 
-  // Wave 5: Top-left swooping arc into formation
   return buildSmoothPath([
     { x: 44, y: -26 },
-    { x: 64, y: 120 },
-    { x: 150, y: 240 },
-    { x: 72, y: 296 },
-    { x: 36, y: 210 },
+    { x: 64, y: 120 * sy },
+    { x: 150, y: 240 * sy },
+    { x: 72, y: 296 * sy },
+    { x: 36, y: 210 * sy },
     dest,
   ]);
 }
 
 /** Bee diving arc (loops out, aims near player, curls across bottom) */
-export function buildBeeDivePath(start: Vec2, playerX: number): Vec2[] {
+export function buildBeeDivePath(start: Vec2, playerX: number, gameH: number): Vec2[] {
   const dir = start.x < GAME_W / 2 ? -1 : 1;
   const aimX = Math.max(36, Math.min(GAME_W - 36, playerX + (Math.random() - 0.5) * 44));
+  const midY = start.y + (gameH - start.y) * 0.42;
   return buildSmoothPath([
     start,
     { x: start.x + dir * 32, y: start.y - 26 },
-    { x: start.x + dir * 56, y: start.y + 38 },
-    { x: (start.x + aimX) * 0.5 - dir * 36, y: 265 },
-    { x: aimX, y: 392 },
-    { x: aimX - dir * 64, y: 438 },
-    { x: aimX - dir * 104, y: 370 },
-    { x: start.x, y: 240 },
+    { x: start.x + dir * 56, y: start.y + 40 },
+    { x: (start.x + aimX) * 0.5 - dir * 36, y: midY },
+    { x: aimX, y: gameH - 88 },
+    { x: aimX - dir * 64, y: gameH - 42 },
+    { x: aimX - dir * 104, y: gameH - 112 },
+    { x: start.x, y: midY - 25 },
     { x: start.x, y: start.y },
   ]);
 }
 
 /** Butterfly sinuous S-curve dive exiting bottom and looping back from top */
-export function buildButterflyDivePath(start: Vec2, playerX: number): Vec2[] {
+export function buildButterflyDivePath(start: Vec2, playerX: number, gameH: number): Vec2[] {
   const dir = start.x < GAME_W / 2 ? -1 : 1;
   const aimX = Math.max(34, Math.min(GAME_W - 34, playerX));
   return buildSmoothPath([
     start,
     { x: start.x + dir * 28, y: start.y - 24 },
-    { x: start.x + dir * 52, y: start.y + 42 },
-    { x: start.x - dir * 48, y: 240 },
-    { x: aimX + dir * 36, y: 340 },
-    { x: aimX, y: GAME_H + 34 },
+    { x: start.x + dir * 52, y: start.y + 46 },
+    { x: start.x - dir * 48, y: gameH * 0.5 },
+    { x: aimX + dir * 36, y: gameH * 0.72 },
+    { x: aimX, y: gameH + 34 },
   ]);
 }
 
 /** Boss Galaga swooping escort attack exiting bottom */
-export function buildBossDivePath(start: Vec2, playerX: number): Vec2[] {
+export function buildBossDivePath(start: Vec2, playerX: number, gameH: number): Vec2[] {
   const dir = start.x < GAME_W / 2 ? -1 : 1;
   const aimX = Math.max(52, Math.min(GAME_W - 52, playerX));
   return buildSmoothPath([
     start,
     { x: start.x + dir * 26, y: start.y - 28 },
-    { x: start.x + dir * 64, y: start.y + 32 },
-    { x: (start.x + aimX) * 0.5 + dir * 42, y: 220 },
-    { x: aimX - dir * 38, y: 325 },
-    { x: aimX, y: GAME_H + 38 },
+    { x: start.x + dir * 64, y: start.y + 36 },
+    { x: (start.x + aimX) * 0.5 + dir * 42, y: gameH * 0.46 },
+    { x: aimX - dir * 38, y: gameH * 0.68 },
+    { x: aimX, y: gameH + 38 },
   ]);
 }
 
 /** Boss Galaga Tractor Beam approach path to lower-mid hover zone */
-export function buildTractorApproachPath(start: Vec2, targetX: number): Vec2[] {
+export function buildTractorApproachPath(start: Vec2, targetX: number, gameH: number): Vec2[] {
   const dir = start.x < targetX ? 1 : -1;
+  const hoverY = gameH - 208;
   return buildSmoothPath([
     start,
     { x: start.x - dir * 26, y: start.y - 22 },
-    { x: start.x + dir * 42, y: start.y + 44 },
-    { x: (start.x + targetX) * 0.5, y: 210 },
-    { x: targetX, y: 274 },
+    { x: start.x + dir * 42, y: start.y + 46 },
+    { x: (start.x + targetX) * 0.5, y: (start.y + hoverY) * 0.55 },
+    { x: targetX, y: hoverY },
   ]);
 }
 
 /** Challenging Stage 5 Choreographed Fly-Through Waves */
-export function buildChallengePath(stageIdx: number, wave: number, side: -1 | 1): Vec2[] {
+export function buildChallengePath(
+  stageIdx: number,
+  wave: number,
+  side: -1 | 1,
+  gameH: number,
+): Vec2[] {
   const pattern = (stageIdx + wave) % 5;
   const cx = GAME_W / 2;
+  const sy = gameH / 480;
 
   if (pattern === 0) {
-    // Classic sweeping figure-8 loop across mid-screen
     return buildSmoothPath([
       { x: cx + side * 140, y: -24 },
-      { x: cx + side * 65, y: 120 },
-      { x: cx - side * 115, y: 245 },
-      { x: cx - side * 95, y: 335 },
-      { x: cx + side * 25, y: 295 },
-      { x: cx + side * 115, y: 195 },
-      { x: cx + side * 185, y: 110 },
+      { x: cx + side * 65, y: 120 * sy },
+      { x: cx - side * 115, y: 245 * sy },
+      { x: cx - side * 95, y: 335 * sy },
+      { x: cx + side * 25, y: 295 * sy },
+      { x: cx + side * 115, y: 195 * sy },
+      { x: cx + side * 185, y: 110 * sy },
     ]);
   }
 
   if (pattern === 1) {
-    // Bottom-entry grand double spiral
     return buildSmoothPath([
-      { x: side < 0 ? -24 : GAME_W + 24, y: 360 },
-      { x: cx - side * 60, y: 300 },
-      { x: cx + side * 75, y: 205 },
-      { x: cx + side * 15, y: 125 },
-      { x: cx - side * 85, y: 175 },
-      { x: cx - side * 40, y: 270 },
-      { x: cx + side * 120, y: 170 },
+      { x: side < 0 ? -24 : GAME_W + 24, y: 360 * sy },
+      { x: cx - side * 60, y: 300 * sy },
+      { x: cx + side * 75, y: 205 * sy },
+      { x: cx + side * 15, y: 125 * sy },
+      { x: cx - side * 85, y: 175 * sy },
+      { x: cx - side * 40, y: 270 * sy },
+      { x: cx + side * 120, y: 170 * sy },
       { x: cx + side * 190, y: -30 },
     ]);
   }
 
   if (pattern === 2) {
-    // High-speed top-to-bottom S-ribbon
     return buildSmoothPath([
       { x: cx + side * 20, y: -24 },
-      { x: cx + side * 130, y: 110 },
-      { x: cx - side * 130, y: 220 },
-      { x: cx + side * 120, y: 335 },
-      { x: cx - side * 80, y: 385 },
-      { x: cx - side * 195, y: 260 },
+      { x: cx + side * 130, y: 110 * sy },
+      { x: cx - side * 130, y: 220 * sy },
+      { x: cx + side * 120, y: 335 * sy },
+      { x: cx - side * 80, y: 385 * sy },
+      { x: cx - side * 195, y: 260 * sy },
     ]);
   }
 
   if (pattern === 3) {
-    // Twin side-to-side orbital arcs
     return buildSmoothPath([
-      { x: side < 0 ? -24 : GAME_W + 24, y: 130 },
-      { x: cx - side * 30, y: 170 },
-      { x: cx + side * 90, y: 260 },
-      { x: cx, y: 345 },
-      { x: cx - side * 95, y: 255 },
-      { x: cx + side * 40, y: 140 },
-      { x: side < 0 ? GAME_W + 28 : -28, y: 70 },
+      { x: side < 0 ? -24 : GAME_W + 24, y: 130 * sy },
+      { x: cx - side * 30, y: 170 * sy },
+      { x: cx + side * 90, y: 260 * sy },
+      { x: cx, y: 345 * sy },
+      { x: cx - side * 95, y: 255 * sy },
+      { x: cx + side * 40, y: 140 * sy },
+      { x: side < 0 ? GAME_W + 28 : -28, y: 70 * sy },
     ]);
   }
 
-  // Pattern 4: Deep dive & twin cross exit
   return buildSmoothPath([
     { x: cx + side * 110, y: -24 },
-    { x: cx + side * 125, y: 220 },
-    { x: cx + side * 30, y: 345 },
-    { x: cx - side * 60, y: 290 },
-    { x: cx - side * 90, y: 160 },
-    { x: cx + side * 35, y: 95 },
-    { x: cx + side * 195, y: 240 },
+    { x: cx + side * 125, y: 220 * sy },
+    { x: cx + side * 30, y: 345 * sy },
+    { x: cx - side * 60, y: 290 * sy },
+    { x: cx - side * 90, y: 160 * sy },
+    { x: cx + side * 35, y: 95 * sy },
+    { x: cx + side * 195, y: 240 * sy },
   ]);
 }

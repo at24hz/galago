@@ -1,5 +1,5 @@
 export const GAME_W = 360;
-export const GAME_H = 480;
+export const GAME_H = 540;
 
 export type EnemyType = 'boss' | 'butterfly' | 'bee' | 'scorpion' | 'dragonfly' | 'captured_fighter';
 
@@ -171,6 +171,7 @@ export interface ChallengeSummary {
 }
 
 export interface RenderSnapshot {
+  gameH: number;
   phase: GamePhase;
   paused: boolean;
   time: number;

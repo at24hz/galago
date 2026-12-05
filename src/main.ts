@@ -30,16 +30,28 @@ function bootstrap(): void {
     pointerX: null,
   };
 
+  let keyFireHeld = false;
+  let pointerFireHeld = false;
+  const syncFireHeld = (): void => {
+    input.fireHeld = keyFireHeld || pointerFireHeld;
+  };
+
   let cssWidth = GAME_W;
   let cssHeight = GAME_H;
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
 
   const resizeCanvas = (): void => {
     const rect = bezel.getBoundingClientRect();
-    const maxW = Math.max(200, rect.width - 8);
-    const maxH = Math.max(260, rect.height - 8);
-    const aspect = GAME_W / GAME_H;
+    const maxW = Math.max(200, rect.width);
+    const maxH = Math.max(280, rect.height);
 
+    // Dynamically expand logical height on tall portrait screens while keeping classic proportions
+    const targetLogicalH = Math.round(
+      Math.max(480, Math.min(680, GAME_W * (maxH / maxW))),
+    );
+    engine.setViewportHeight(targetLogicalH);
+
+    const aspect = GAME_W / targetLogicalH;
     let w = maxW;
     let h = w / aspect;
     if (h > maxH) {
@@ -112,7 +124,8 @@ function bootstrap(): void {
       if (!ev.repeat) {
         input.firePressed = true;
       }
-      input.fireHeld = true;
+      keyFireHeld = true;
+      syncFireHeld();
     } else if ((ev.code === 'KeyP' || ev.code === 'Escape') && !ev.repeat) {
       engine.togglePause();
       syncPauseUI();
@@ -128,15 +141,18 @@ function bootstrap(): void {
     } else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') {
       input.right = false;
     } else if (ev.code === 'Space' || ev.code === 'KeyZ' || ev.code === 'Enter') {
-      input.fireHeld = false;
+      keyFireHeld = false;
+      syncFireHeld();
     }
   };
 
   window.addEventListener('keydown', handleKeyDown, { passive: false });
   window.addEventListener('keyup', handleKeyUp);
 
-  // Direct canvas tap/drag support (mobile & mouse click to start/drag)
-  let activeCanvasPointerId: number | null = null;
+  // Touch & Mouse hold = Auto Fire + drag steering
+  let activePointerId: number | null = null;
+  let pointerStartX = 0;
+  let mouseDragged = false;
 
   const clientToGameX = (clientX: number): number => {
     const rect = canvas.getBoundingClientRect();
@@ -144,96 +160,68 @@ function bootstrap(): void {
   };
 
   canvas.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
     sound.unlock();
-    activeCanvasPointerId = ev.pointerId;
-    canvas.setPointerCapture(ev.pointerId);
+
+    activePointerId = ev.pointerId;
+    pointerStartX = ev.clientX;
+    mouseDragged = false;
+    try {
+      canvas.setPointerCapture(ev.pointerId);
+    } catch {
+      // Ignore synthetic pointer events without active capture
+    }
+
+    pointerFireHeld = true;
+    input.firePressed = true;
+    syncFireHeld();
 
     const phase = engine.getPhase();
     if (phase === 'title' || phase === 'game_over') {
-      input.firePressed = true;
       return;
     }
 
-    if (ev.pointerType === 'touch') {
+    if (ev.pointerType !== 'mouse') {
       input.pointerX = clientToGameX(ev.clientX);
-      input.firePressed = true;
-    } else {
-      input.firePressed = true;
     }
   });
 
   canvas.addEventListener('pointermove', (ev) => {
-    if (activeCanvasPointerId !== ev.pointerId) return;
-    if (ev.pointerType === 'touch') {
+    if (activePointerId !== ev.pointerId) return;
+    if (ev.pointerType !== 'mouse') {
       input.pointerX = clientToGameX(ev.clientX);
+    } else {
+      if (!mouseDragged && Math.abs(ev.clientX - pointerStartX) > 3) {
+        mouseDragged = true;
+      }
+      if (mouseDragged) {
+        input.pointerX = clientToGameX(ev.clientX);
+      }
     }
   });
 
-  const endCanvasPointer = (ev: PointerEvent): void => {
-    if (activeCanvasPointerId !== ev.pointerId) return;
-    activeCanvasPointerId = null;
+  const endPointer = (ev: PointerEvent): void => {
+    if (activePointerId !== ev.pointerId) return;
+    activePointerId = null;
+    mouseDragged = false;
+    pointerFireHeld = false;
     input.pointerX = null;
+    syncFireHeld();
   };
-  canvas.addEventListener('pointerup', endCanvasPointer);
-  canvas.addEventListener('pointercancel', endCanvasPointer);
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('lostpointercapture', endPointer);
 
-  // Mobile Touch Gamepad Controls
-  const bindHoldButton = (
-    id: string,
-    onChange: (active: boolean) => void,
-    onPress?: () => void,
-  ): void => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    let pointerId: number | null = null;
-
-    el.addEventListener('pointerdown', (ev) => {
-      ev.preventDefault();
-      sound.unlock();
-      pointerId = ev.pointerId;
-      el.setPointerCapture(ev.pointerId);
-      el.classList.add('active');
-      onPress?.();
-      onChange(true);
-    });
-
-    const release = (ev: PointerEvent): void => {
-      if (pointerId !== ev.pointerId) return;
-      pointerId = null;
-      el.classList.remove('active');
-      onChange(false);
-    };
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
-  };
-
-  bindHoldButton('touch-left', (active) => {
-    input.left = active;
-    if (active) input.pointerX = null;
-  });
-
-  bindHoldButton('touch-right', (active) => {
-    input.right = active;
-    if (active) input.pointerX = null;
-  });
-
-  bindHoldButton(
-    'touch-fire',
-    (active) => {
-      input.fireHeld = active;
-    },
-    () => {
-      input.firePressed = true;
-    },
-  );
-
-  const btnAuto = document.getElementById('touch-auto') as HTMLButtonElement | null;
-  btnAuto?.addEventListener('pointerdown', (ev) => {
-    ev.preventDefault();
-    sound.unlock();
-    input.autoFire = !input.autoFire;
-    btnAuto.setAttribute('aria-pressed', String(input.autoFire));
+  // Clear pointer hold if window loses focus
+  window.addEventListener('blur', () => {
+    activePointerId = null;
+    pointerFireHeld = false;
+    keyFireHeld = false;
+    input.left = false;
+    input.right = false;
+    input.pointerX = null;
+    syncFireHeld();
   });
 
   // Auto-pause when tab/app goes into background

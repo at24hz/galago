@@ -2,7 +2,6 @@ import {
   Bullet,
   Enemy,
   Explosion,
-  GAME_H,
   GAME_W,
   Particle,
   RenderSnapshot,
@@ -19,16 +18,17 @@ export class VectorRenderer {
 
   public render(state: RenderSnapshot, dpr: number, cssWidth: number, cssHeight: number): void {
     const ctx = this.ctx;
+    const gameH = state.gameH;
     ctx.save();
-    ctx.scale((cssWidth * dpr) / GAME_W, (cssHeight * dpr) / GAME_H);
+    ctx.scale((cssWidth * dpr) / GAME_W, (cssHeight * dpr) / gameH);
 
     // Deep arcade space backdrop
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, GAME_H);
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, gameH);
     bgGrad.addColorStop(0, '#030510');
     bgGrad.addColorStop(0.55, '#040714');
     bgGrad.addColorStop(1, '#070b1d');
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, GAME_W, GAME_H);
+    ctx.fillRect(0, 0, GAME_W, gameH);
 
     // Twinkling multi-color starfield
     this.drawStars(state.stars, state.time);
@@ -41,6 +41,7 @@ export class VectorRenderer {
         state.tractorBeamActive.progress,
         state.time,
         state.tractorBeamActive.capturing,
+        gameH,
       );
     }
 
@@ -97,17 +98,17 @@ export class VectorRenderer {
 
     // Center Banners / Overlays
     if (state.phase === 'title') {
-      this.drawTitleScreen(state.time);
+      this.drawTitleScreen(state.time, gameH);
     } else if (state.phase === 'challenge_results' && state.challengeSummary) {
-      this.drawChallengeResults(state);
+      this.drawChallengeResults(state, gameH);
     } else if (state.phase === 'game_over') {
-      this.drawGameOver(state);
+      this.drawGameOver(state, gameH);
     } else if (state.bannerTimer > 0 && state.bannerText) {
-      this.drawCenterBanner(state.bannerText, state.bannerSubtext, state.bannerColor);
+      this.drawCenterBanner(state.bannerText, state.bannerSubtext, state.bannerColor, gameH);
     }
 
     if (state.paused && state.phase !== 'title' && state.phase !== 'game_over') {
-      this.drawPauseOverlay();
+      this.drawPauseOverlay(gameH);
     }
 
     ctx.restore();
@@ -629,9 +630,10 @@ export class VectorRenderer {
     progress: number,
     time: number,
     capturing: boolean,
+    gameH: number,
   ): void {
     const ctx = this.ctx;
-    const maxLen = GAME_H - 58 - y;
+    const maxLen = gameH - 58 - y;
     const len = Math.max(8, maxLen * progress);
     const topHalfW = 10;
     const botHalfW = 10 + 38 * progress;
@@ -858,7 +860,7 @@ export class VectorRenderer {
     ctx.fillText(String(Math.max(state.highScore, state.score)), GAME_W / 2, 22);
 
     // Bottom bar: Lives (left) & Stage Flags (right)
-    const bottomY = GAME_H - 18;
+    const bottomY = state.gameH - 20;
     const reserveLives = Math.max(0, state.lives - 1);
     const displayLives = Math.min(5, reserveLives);
     for (let i = 0; i < displayLives; i++) {
@@ -952,8 +954,10 @@ export class VectorRenderer {
     }
   }
 
-  private drawTitleScreen(time: number): void {
+  private drawTitleScreen(time: number, gameH: number): void {
     const ctx = this.ctx;
+    const midY = gameH * 0.5;
+    const offsetY = midY - 245;
     ctx.save();
 
     // Iconic stylized vector GALAGO emblem
@@ -963,36 +967,36 @@ export class VectorRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const titleGrad = ctx.createLinearGradient(0, 82, 0, 134);
+    const titleGrad = ctx.createLinearGradient(0, 82 + offsetY, 0, 134 + offsetY);
     titleGrad.addColorStop(0, '#ffe45e');
     titleGrad.addColorStop(0.5, '#ff4d6d');
     titleGrad.addColorStop(1, '#38e8ff');
 
-    ctx.font = '900 50px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '900 52px "Segoe UI", system-ui, sans-serif';
     ctx.fillStyle = titleGrad;
-    ctx.fillText('GALAGO', GAME_W / 2, 108);
+    ctx.fillText('GALAGO', GAME_W / 2, 108 + offsetY);
 
     ctx.shadowBlur = 0;
     ctx.font = '700 10px ui-monospace, monospace';
     ctx.fillStyle = '#7ef3ff';
-    ctx.fillText('CLASSIC VECTOR ARCADE EDITION', GAME_W / 2, 138);
+    ctx.fillText('CLASSIC VECTOR ARCADE EDITION', GAME_W / 2, 139 + offsetY);
 
     // Classic arcade cast & score table
     ctx.font = '700 11px ui-monospace, monospace';
     ctx.fillStyle = '#ffe147';
-    ctx.fillText('— SCORE ADVANCE TABLE —', GAME_W / 2, 174);
+    ctx.fillText('— SCORE ADVANCE TABLE —', GAME_W / 2, 176 + offsetY);
 
     const rows: { type: 'boss' | 'butterfly' | 'bee'; label: string; pts: string; y: number }[] = [
-      { type: 'boss', label: 'BOSS GALAGA', pts: '150 / 400–1600', y: 206 },
-      { type: 'butterfly', label: 'BUTTERFLY', pts: '80 / 160 PTS', y: 238 },
-      { type: 'bee', label: 'BEE', pts: '50 / 100 PTS', y: 270 },
+      { type: 'boss', label: 'BOSS GALAGA', pts: '150 / 400–1600', y: 208 + offsetY },
+      { type: 'butterfly', label: 'BUTTERFLY', pts: '80 / 160 PTS', y: 242 + offsetY },
+      { type: 'bee', label: 'BEE', pts: '50 / 100 PTS', y: 276 + offsetY },
     ];
 
     const flap = Math.sin(time * 5);
     for (const r of rows) {
       ctx.save();
-      ctx.translate(92, r.y);
-      ctx.scale(0.85, 0.85);
+      ctx.translate(90, r.y);
+      ctx.scale(0.88, 0.88);
       if (r.type === 'boss') this.drawBossGalaga(false, flap, false);
       if (r.type === 'butterfly') this.drawButterfly(flap);
       if (r.type === 'bee') this.drawBee(flap);
@@ -1006,29 +1010,29 @@ export class VectorRenderer {
       ctx.textAlign = 'right';
       ctx.font = '700 11px ui-monospace, monospace';
       ctx.fillStyle = '#7ef3ff';
-      ctx.fillText(r.pts, GAME_W - 42, r.y);
+      ctx.fillText(r.pts, GAME_W - 40, r.y);
     }
 
     // Mini fighter preview
-    this.drawFighter(GAME_W / 2, 326, 1.35, 0, false, true, time);
+    this.drawFighter(GAME_W / 2, 336 + offsetY, 1.4, 0, false, true, time);
 
     // Blinking start prompt
     if (Math.floor(time * 2.4) % 2 === 0) {
       ctx.textAlign = 'center';
       ctx.font = '800 14px ui-monospace, monospace';
       ctx.fillStyle = '#ffe147';
-      ctx.fillText('PRESS SPACE OR TAP TO START', GAME_W / 2, 384);
+      ctx.fillText('TOUCH & HOLD OR SPACE TO PLAY', GAME_W / 2, 394 + offsetY);
     }
 
     ctx.textAlign = 'center';
     ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
     ctx.fillStyle = '#8aa0c8';
-    ctx.fillText('1ST BONUS 20000 PTS  •  EVERY 70000 PTS', GAME_W / 2, 414);
+    ctx.fillText('1ST BONUS 20000 PTS  •  EVERY 70000 PTS', GAME_W / 2, 424 + offsetY);
 
     ctx.restore();
   }
 
-  private drawCenterBanner(text: string, subtext: string, color: string): void {
+  private drawCenterBanner(text: string, subtext: string, color: string, gameH: number): void {
     const ctx = this.ctx;
     ctx.save();
     ctx.textAlign = 'center';
@@ -1039,66 +1043,68 @@ export class VectorRenderer {
 
     ctx.font = '900 18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.fillStyle = color;
-    ctx.fillText(text, GAME_W / 2, GAME_H * 0.48);
+    ctx.fillText(text, GAME_W / 2, gameH * 0.48);
 
     if (subtext) {
       ctx.font = '700 12px ui-monospace, monospace';
       ctx.fillStyle = '#f8fbff';
-      ctx.fillText(subtext, GAME_W / 2, GAME_H * 0.48 + 24);
+      ctx.fillText(subtext, GAME_W / 2, gameH * 0.48 + 24);
     }
     ctx.restore();
   }
 
-  private drawChallengeResults(state: RenderSnapshot): void {
+  private drawChallengeResults(state: RenderSnapshot, gameH: number): void {
     const s = state.challengeSummary;
     if (!s) return;
     const ctx = this.ctx;
+    const baseY = gameH * 0.44;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.font = '800 14px ui-monospace, monospace';
     ctx.fillStyle = '#38e8ff';
-    ctx.fillText(`NUMBER OF HITS    ${String(s.displayedHits).padStart(2, ' ')}`, GAME_W / 2, 200);
+    ctx.fillText(`NUMBER OF HITS    ${String(s.displayedHits).padStart(2, ' ')}`, GAME_W / 2, baseY);
 
     if (s.phase === 'bonus' || s.phase === 'done') {
       if (s.perfect) {
         ctx.font = '900 20px ui-monospace, monospace';
         ctx.fillStyle = '#ff3550';
-        ctx.fillText('PERFECT !', GAME_W / 2, 238);
+        ctx.fillText('PERFECT !', GAME_W / 2, baseY + 38);
 
         ctx.font = '800 15px ui-monospace, monospace';
         ctx.fillStyle = '#ffe147';
-        ctx.fillText('SPECIAL BONUS  10000 PTS', GAME_W / 2, 268);
+        ctx.fillText('SPECIAL BONUS  10000 PTS', GAME_W / 2, baseY + 68);
       } else {
         ctx.font = '800 15px ui-monospace, monospace';
         ctx.fillStyle = '#ffe147';
-        ctx.fillText(`BONUS             ${s.bonus}`, GAME_W / 2, 244);
+        ctx.fillText(`BONUS             ${s.bonus}`, GAME_W / 2, baseY + 44);
       }
     }
     ctx.restore();
   }
 
-  private drawGameOver(state: RenderSnapshot): void {
+  private drawGameOver(state: RenderSnapshot, gameH: number): void {
     const ctx = this.ctx;
+    const topY = gameH * 0.5 - 112;
     ctx.save();
 
-    ctx.fillStyle = 'rgba(3, 5, 16, 0.72)';
-    ctx.fillRect(28, 128, GAME_W - 56, 224);
+    ctx.fillStyle = 'rgba(3, 5, 16, 0.74)';
+    ctx.fillRect(28, topY, GAME_W - 56, 224);
     ctx.strokeStyle = 'rgba(56, 232, 255, 0.35)';
     ctx.lineWidth = 1.2;
-    ctx.strokeRect(28, 128, GAME_W - 56, 224);
+    ctx.strokeRect(28, topY, GAME_W - 56, 224);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.font = '900 22px ui-monospace, monospace';
     ctx.fillStyle = '#ff3550';
-    ctx.fillText('GAME OVER', GAME_W / 2, 162);
+    ctx.fillText('GAME OVER', GAME_W / 2, topY + 34);
 
     ctx.font = '800 12px ui-monospace, monospace';
     ctx.fillStyle = '#ffe147';
-    ctx.fillText('— RESULTS —', GAME_W / 2, 194);
+    ctx.fillText('— RESULTS —', GAME_W / 2, topY + 66);
 
     const ratio = state.shotsFired > 0 ? ((state.shotsHit / state.shotsFired) * 100).toFixed(1) : '0.0';
 
@@ -1109,7 +1115,7 @@ export class VectorRenderer {
     ];
 
     lines.forEach(([label, val, col], idx) => {
-      const y = 224 + idx * 24;
+      const y = topY + 96 + idx * 24;
       ctx.textAlign = 'left';
       ctx.fillStyle = col;
       ctx.fillText(label, 52, y);
@@ -1121,25 +1127,25 @@ export class VectorRenderer {
       ctx.textAlign = 'center';
       ctx.font = '800 13px ui-monospace, monospace';
       ctx.fillStyle = '#ffe147';
-      ctx.fillText('PRESS SPACE OR TAP TO RETRY', GAME_W / 2, 322);
+      ctx.fillText('PRESS SPACE OR TAP TO RETRY', GAME_W / 2, topY + 194);
     }
 
     ctx.restore();
   }
 
-  private drawPauseOverlay(): void {
+  private drawPauseOverlay(gameH: number): void {
     const ctx = this.ctx;
     ctx.save();
     ctx.fillStyle = 'rgba(3, 6, 18, 0.65)';
-    ctx.fillRect(0, 0, GAME_W, GAME_H);
+    ctx.fillRect(0, 0, GAME_W, gameH);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '900 24px ui-monospace, monospace';
     ctx.fillStyle = '#38e8ff';
-    ctx.fillText('PAUSED', GAME_W / 2, GAME_H / 2 - 12);
+    ctx.fillText('PAUSED', GAME_W / 2, gameH / 2 - 12);
     ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('P 키 또는 일시정지 버튼으로 재개', GAME_W / 2, GAME_H / 2 + 18);
+    ctx.fillText('P 키 또는 일시정지 버튼으로 재개', GAME_W / 2, gameH / 2 + 18);
     ctx.restore();
   }
 }

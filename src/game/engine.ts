@@ -27,12 +27,13 @@ import {
 } from './types';
 
 const HIGH_SCORE_KEY = 'galago_high_score_v1';
-const PLAYER_Y = GAME_H - 54;
-const PLAYER_SPEED = 186;
-const PLAYER_BULLET_SPEED = 450;
+const PLAYER_SPEED = 196;
+const PLAYER_BULLET_SPEED = 675; // +50% projectile speed over classic 450
+const INITIAL_LIVES = 5;
 
 export class GalagaEngine {
   private sound: GalagaSound;
+  private gameH = GAME_H;
 
   private phase: GamePhase = 'title';
   private paused = false;
@@ -41,7 +42,7 @@ export class GalagaEngine {
   private score = 0;
   private highScore = 20000;
   private nextExtraLifeScore = 20000;
-  private lives = 3;
+  private lives = INITIAL_LIVES;
   private stage = 0;
 
   private stars: Star[] = [];
@@ -92,10 +93,25 @@ export class GalagaEngine {
     this.initStars();
   }
 
+  private getPlayerY(): number {
+    return this.gameH - 56;
+  }
+
+  public setViewportHeight(h: number): void {
+    const nextH = Math.max(480, Math.min(680, Math.round(h)));
+    if (nextH === this.gameH) return;
+    const ratio = nextH / this.gameH;
+    this.gameH = nextH;
+    this.player.y = this.getPlayerY();
+    for (const s of this.stars) {
+      s.y = (s.y * ratio) % this.gameH;
+    }
+  }
+
   private createInitialPlayer(): PlayerState {
     return {
       x: GAME_W / 2,
-      y: PLAYER_Y,
+      y: this.getPlayerY(),
       alive: true,
       dual: false,
       invulnerableTimer: 0,
@@ -126,10 +142,10 @@ export class GalagaEngine {
   private initStars(): void {
     const colors = ['#ffffff', '#7ef3ff', '#ffe147', '#ff6b8b', '#a5b4fc', '#86efac'];
     this.stars = [];
-    for (let i = 0; i < 82; i++) {
+    for (let i = 0; i < 96; i++) {
       this.stars.push({
         x: Math.random() * GAME_W,
-        y: Math.random() * GAME_H,
+        y: Math.random() * this.gameH,
         speed: 22 + Math.random() * 56,
         size: 0.7 + Math.random() * 1.15,
         color: colors[i % colors.length],
@@ -162,7 +178,7 @@ export class GalagaEngine {
     this.paused = false;
     this.score = 0;
     this.nextExtraLifeScore = 20000;
-    this.lives = 3;
+    this.lives = INITIAL_LIVES;
     this.stage = 0;
     this.shotsFired = 0;
     this.shotsHit = 0;
@@ -259,9 +275,9 @@ export class GalagaEngine {
   private spawnNormalStage(): void {
     this.enemies = [];
     const colSpacing = 27.5;
-    const rowSpacing = 24;
+    const rowSpacing = 25;
     const leftX = GAME_W / 2 - 4.5 * colSpacing;
-    const topY = 76;
+    const topY = 82;
 
     interface SlotDef {
       type: EnemyType;
@@ -324,7 +340,7 @@ export class GalagaEngine {
     for (const s of slots) {
       const baseFormX = leftX + s.col * colSpacing;
       const baseFormY = topY + s.row * rowSpacing;
-      const path = buildEntryPath(s.wave, s.side, { x: baseFormX, y: baseFormY });
+      const path = buildEntryPath(s.wave, s.side, { x: baseFormX, y: baseFormY }, this.gameH);
       const delay = waveStartTimes[s.wave] + s.orderInWave * 0.14;
       const hp = s.type === 'boss' ? 2 : 1;
 
@@ -380,7 +396,7 @@ export class GalagaEngine {
 
     for (let w = 0; w < 5; w++) {
       const side: -1 | 1 = w % 2 === 0 ? -1 : 1;
-      const path = buildChallengePath(challengeIdx, w, side);
+      const path = buildChallengePath(challengeIdx, w, side, this.gameH);
       const startTime = 0.35 + w * 2.55;
       const type = waveTypes[w];
 
@@ -453,7 +469,7 @@ export class GalagaEngine {
       const boost = this.phase === 'stage_intro' ? 1.85 : 1.0;
       for (const s of this.stars) {
         s.y += s.speed * boost * clampedDt;
-        if (s.y > GAME_H + 4) {
+        if (s.y > this.gameH + 4) {
           s.y = -4;
           s.x = Math.random() * GAME_W;
         }
@@ -527,7 +543,7 @@ export class GalagaEngine {
           this.sound.stopTractorBeam();
         } else {
           // Wait until enemy bullets are mostly clear for fair arcade respawn
-          const dangerBullets = this.bullets.some((b) => !b.fromPlayer && b.y > GAME_H - 170);
+          const dangerBullets = this.bullets.some((b) => !b.fromPlayer && b.y > this.gameH - 170);
           if (!dangerBullets || this.player.respawnTimer < -1.5) {
             this.player.alive = true;
             this.player.x = GAME_W / 2;
@@ -573,8 +589,8 @@ export class GalagaEngine {
       this.player.x += moveDir * PLAYER_SPEED * dt;
     } else if (input.pointerX !== null) {
       const diff = input.pointerX - this.player.x;
-      const maxStep = PLAYER_SPEED * 1.45 * dt;
-      if (Math.abs(diff) > 1.5) {
+      const maxStep = PLAYER_SPEED * 2.4 * dt;
+      if (Math.abs(diff) > 1) {
         this.player.x += Math.sign(diff) * Math.min(Math.abs(diff), maxStep);
       }
     }
@@ -586,7 +602,7 @@ export class GalagaEngine {
     const wantsFire = input.firePressed || ((input.fireHeld || input.autoFire) && this.fireCooldown <= 0);
     if (wantsFire && this.fireCooldown <= 0) {
       const activePlayerBullets = this.bullets.filter((b) => b.fromPlayer).length;
-      const maxBullets = this.player.dual ? 4 : 2;
+      const maxBullets = this.player.dual ? 6 : 3; // +50% volley capacity to match +50% fire rate
       const needed = this.player.dual ? 2 : 1;
 
       if (activePlayerBullets + needed <= maxBullets) {
@@ -608,7 +624,7 @@ export class GalagaEngine {
           this.shotsFired += 1;
         }
         this.sound.playShot(this.player.dual);
-        this.fireCooldown = input.firePressed ? 0.08 : 0.17;
+        this.fireCooldown = input.firePressed ? 0.05 : 0.11; // +50% faster fire cadence
       }
     }
   }
@@ -618,7 +634,7 @@ export class GalagaEngine {
       const b = this.bullets[i];
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      if (b.y < -16 || b.y > GAME_H + 16 || b.x < -16 || b.x > GAME_W + 16) {
+      if (b.y < -16 || b.y > this.gameH + 16 || b.x < -16 || b.x > GAME_W + 16) {
         this.bullets.splice(i, 1);
       }
     }
@@ -752,7 +768,7 @@ export class GalagaEngine {
         e.angle = pos.angle;
 
         // Fire aimed enemy shots during dive
-        if (e.shotsLeft > 0 && e.y > 120 && e.y < 330 && this.player.alive && this.phase === 'playing') {
+        if (e.shotsLeft > 0 && e.y > 120 && e.y < this.gameH - 140 && this.player.alive && this.phase === 'playing') {
           e.shotTimer -= dt;
           if (e.shotTimer <= 0) {
             this.fireEnemyBullet(e);
@@ -762,13 +778,13 @@ export class GalagaEngine {
         }
 
         if (pos.done) {
-          if (e.y > GAME_H + 8) {
+          if (e.y > this.gameH + 8) {
             // Exited bottom -> either repeat dive in frenzy or re-enter smoothly from top
             if (e.diveLoopsRemaining > 0 && this.player.alive && this.phase === 'playing') {
               e.diveLoopsRemaining--;
               e.x = Math.max(36, Math.min(GAME_W - 36, this.player.x + (Math.random() - 0.5) * 140));
               e.y = -24;
-              e.path = buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x);
+              e.path = buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x, this.gameH);
               e.pathT = 0;
               e.shotsLeft = 1;
               e.shotTimer = 0.4;
@@ -897,7 +913,7 @@ export class GalagaEngine {
     const boss = candidates[Math.floor(Math.random() * candidates.length)];
     const targetX = Math.max(66, Math.min(GAME_W - 66, this.player.x + (Math.random() - 0.5) * 40));
     boss.state = 'tractor_approach';
-    boss.path = buildTractorApproachPath({ x: boss.x, y: boss.y }, targetX);
+    boss.path = buildTractorApproachPath({ x: boss.x, y: boss.y }, targetX, this.gameH);
     boss.pathT = 0;
     boss.pathSpeed = 195 + Math.min(50, this.stage * 5);
     this.sound.playDive();
@@ -947,7 +963,7 @@ export class GalagaEngine {
 
   private launchBossWithEscorts(boss: Enemy): void {
     const groupId = this.nextDiveGroupId++;
-    const basePath = buildBossDivePath({ x: boss.x, y: boss.y }, this.player.x);
+    const basePath = buildBossDivePath({ x: boss.x, y: boss.y }, this.player.x, this.gameH);
     const diveSpeed = 195 + Math.min(85, this.stage * 9);
 
     boss.state = 'diving';
@@ -1004,8 +1020,8 @@ export class GalagaEngine {
     e.state = 'diving';
     e.path =
       e.type === 'bee'
-        ? buildBeeDivePath({ x: e.x, y: e.y }, this.player.x)
-        : buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x);
+        ? buildBeeDivePath({ x: e.x, y: e.y }, this.player.x, this.gameH)
+        : buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x, this.gameH);
     e.pathT = 0;
     e.pathSpeed = diveSpeed;
     e.shotsLeft = Math.min(2, 1 + Math.floor(this.stage / 3));
@@ -1064,9 +1080,10 @@ export class GalagaEngine {
     ca.progress += dt * 0.52;
     ca.angle += dt * 16;
 
+    const playerY = this.getPlayerY();
     if (boss) {
       ca.x += (boss.x - ca.x) * Math.min(1, dt * 6);
-      ca.y = PLAYER_Y + (boss.y - 22 - PLAYER_Y) * Math.min(1, ca.progress);
+      ca.y = playerY + (boss.y - 22 - playerY) * Math.min(1, ca.progress);
     }
 
     if (ca.progress >= 1.15) {
@@ -1172,14 +1189,15 @@ export class GalagaEngine {
       // Player smoothly slides to center-left while rescued ship descends beside it
       const center = Math.max(44, Math.min(GAME_W - 44, this.player.x));
       this.player.x += (center - 11.5 - this.player.x) * Math.min(1, dt * 6);
+      const playerY = this.getPlayerY();
       const targetX = center + 11.5;
       const dx = targetX - ra.x;
-      const dy = PLAYER_Y - ra.y;
+      const dy = playerY - ra.y;
       const dist = Math.hypot(dx, dy);
       const step = 195 * dt;
       if (dist <= step + 2) {
         ra.x = targetX;
-        ra.y = PLAYER_Y;
+        ra.y = playerY;
         ra.stage = 'dock';
         ra.timer = 0;
       } else {
@@ -1528,6 +1546,7 @@ export class GalagaEngine {
     );
 
     return {
+      gameH: this.gameH,
       phase: this.phase,
       paused: this.paused,
       time: this.time,

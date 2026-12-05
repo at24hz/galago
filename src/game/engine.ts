@@ -24,6 +24,7 @@ import {
   RenderSnapshot,
   ScorePopup,
   Star,
+  TOUCH_ZONE_H,
 } from './types';
 
 const HIGH_SCORE_KEY = 'galago_high_score_v1';
@@ -85,6 +86,7 @@ export class GalagaEngine {
 
   // Starfield scroll freeze (authentic during capture/explosion/title moments)
   private starsPaused = false;
+  private pointerActive = false;
 
   constructor(sound: GalagaSound) {
     this.sound = sound;
@@ -93,19 +95,29 @@ export class GalagaEngine {
     this.initStars();
   }
 
+  private getPlayH(): number {
+    return this.gameH - TOUCH_ZONE_H;
+  }
+
   private getPlayerY(): number {
-    return this.gameH - 56;
+    return this.getPlayH() - 46;
   }
 
   public setViewportHeight(h: number): void {
-    const nextH = Math.max(480, Math.min(680, Math.round(h)));
+    const nextH = Math.max(540, Math.min(750, Math.round(h)));
     if (nextH === this.gameH) return;
-    const ratio = nextH / this.gameH;
+    const oldPlayH = this.getPlayH();
     this.gameH = nextH;
+    const newPlayH = this.getPlayH();
+    const ratio = newPlayH / Math.max(1, oldPlayH);
     this.player.y = this.getPlayerY();
     for (const s of this.stars) {
-      s.y = (s.y * ratio) % this.gameH;
+      s.y = (s.y * ratio) % newPlayH;
     }
+  }
+
+  public setPointerActive(active: boolean): void {
+    this.pointerActive = active;
   }
 
   private createInitialPlayer(): PlayerState {
@@ -142,10 +154,11 @@ export class GalagaEngine {
   private initStars(): void {
     const colors = ['#ffffff', '#7ef3ff', '#ffe147', '#ff6b8b', '#a5b4fc', '#86efac'];
     this.stars = [];
+    const playH = this.getPlayH();
     for (let i = 0; i < 96; i++) {
       this.stars.push({
         x: Math.random() * GAME_W,
-        y: Math.random() * this.gameH,
+        y: Math.random() * playH,
         speed: 22 + Math.random() * 56,
         size: 0.7 + Math.random() * 1.15,
         color: colors[i % colors.length],
@@ -159,13 +172,38 @@ export class GalagaEngine {
     return this.paused;
   }
 
-  public togglePause(): boolean {
-    if (this.phase === 'title' || this.phase === 'game_over') return false;
-    this.paused = !this.paused;
+  public setPaused(paused: boolean): boolean {
+    if (this.phase === 'title' || this.phase === 'game_over') {
+      this.paused = false;
+      return false;
+    }
+    this.paused = paused;
     if (this.paused) {
       this.sound.stopTractorBeam();
     }
     return this.paused;
+  }
+
+  public togglePause(): boolean {
+    return this.setPaused(!this.paused);
+  }
+
+  public quitToTitle(): void {
+    this.sound.stopTractorBeam();
+    this.paused = false;
+    this.phase = 'title';
+    this.enemies = [];
+    this.bullets = [];
+    this.particles = [];
+    this.explosions = [];
+    this.popups = [];
+    this.challengeSummary = null;
+    this.bannerText = '';
+    this.bannerTimer = 0;
+    this.starsPaused = false;
+    this.lives = INITIAL_LIVES;
+    this.stage = 0;
+    this.player = this.createInitialPlayer();
   }
 
   public getPhase(): GamePhase {
@@ -337,10 +375,11 @@ export class GalagaEngine {
     const waveStartTimes = [0.2, 2.2, 4.1, 6.0, 7.8];
     const entrySpeed = 235 + Math.min(85, (this.stage - 1) * 10);
 
+    const playH = this.getPlayH();
     for (const s of slots) {
       const baseFormX = leftX + s.col * colSpacing;
       const baseFormY = topY + s.row * rowSpacing;
-      const path = buildEntryPath(s.wave, s.side, { x: baseFormX, y: baseFormY }, this.gameH);
+      const path = buildEntryPath(s.wave, s.side, { x: baseFormX, y: baseFormY }, playH);
       const delay = waveStartTimes[s.wave] + s.orderInWave * 0.14;
       const hp = s.type === 'boss' ? 2 : 1;
 
@@ -394,9 +433,10 @@ export class GalagaEngine {
 
     const speed = 218 + Math.min(70, challengeIdx * 14);
 
+    const playH = this.getPlayH();
     for (let w = 0; w < 5; w++) {
       const side: -1 | 1 = w % 2 === 0 ? -1 : 1;
-      const path = buildChallengePath(challengeIdx, w, side, this.gameH);
+      const path = buildChallengePath(challengeIdx, w, side, playH);
       const startTime = 0.35 + w * 2.55;
       const type = waveTypes[w];
 
@@ -465,11 +505,12 @@ export class GalagaEngine {
     }
 
     // Update scrolling starfield
+    const playH = this.getPlayH();
     if (!this.starsPaused) {
       const boost = this.phase === 'stage_intro' ? 1.85 : 1.0;
       for (const s of this.stars) {
         s.y += s.speed * boost * clampedDt;
-        if (s.y > this.gameH + 4) {
+        if (s.y > playH + 4) {
           s.y = -4;
           s.x = Math.random() * GAME_W;
         }
@@ -543,7 +584,7 @@ export class GalagaEngine {
           this.sound.stopTractorBeam();
         } else {
           // Wait until enemy bullets are mostly clear for fair arcade respawn
-          const dangerBullets = this.bullets.some((b) => !b.fromPlayer && b.y > this.gameH - 170);
+          const dangerBullets = this.bullets.some((b) => !b.fromPlayer && b.y > this.getPlayH() - 170);
           if (!dangerBullets || this.player.respawnTimer < -1.5) {
             this.player.alive = true;
             this.player.x = GAME_W / 2;
@@ -630,11 +671,12 @@ export class GalagaEngine {
   }
 
   private updateBullets(dt: number): void {
+    const playH = this.getPlayH();
     for (let i = this.bullets.length - 1; i >= 0; i--) {
       const b = this.bullets[i];
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      if (b.y < -16 || b.y > this.gameH + 16 || b.x < -16 || b.x > GAME_W + 16) {
+      if (b.y < -16 || b.y > playH + 8 || b.x < -16 || b.x > GAME_W + 16) {
         this.bullets.splice(i, 1);
       }
     }
@@ -768,7 +810,8 @@ export class GalagaEngine {
         e.angle = pos.angle;
 
         // Fire aimed enemy shots during dive
-        if (e.shotsLeft > 0 && e.y > 120 && e.y < this.gameH - 140 && this.player.alive && this.phase === 'playing') {
+        const playH = this.getPlayH();
+        if (e.shotsLeft > 0 && e.y > 120 && e.y < playH - 130 && this.player.alive && this.phase === 'playing') {
           e.shotTimer -= dt;
           if (e.shotTimer <= 0) {
             this.fireEnemyBullet(e);
@@ -778,13 +821,13 @@ export class GalagaEngine {
         }
 
         if (pos.done) {
-          if (e.y > this.gameH + 8) {
+          if (e.y > playH + 8) {
             // Exited bottom -> either repeat dive in frenzy or re-enter smoothly from top
             if (e.diveLoopsRemaining > 0 && this.player.alive && this.phase === 'playing') {
               e.diveLoopsRemaining--;
               e.x = Math.max(36, Math.min(GAME_W - 36, this.player.x + (Math.random() - 0.5) * 140));
               e.y = -24;
-              e.path = buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x, this.gameH);
+              e.path = buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x, playH);
               e.pathT = 0;
               e.shotsLeft = 1;
               e.shotTimer = 0.4;
@@ -913,7 +956,7 @@ export class GalagaEngine {
     const boss = candidates[Math.floor(Math.random() * candidates.length)];
     const targetX = Math.max(66, Math.min(GAME_W - 66, this.player.x + (Math.random() - 0.5) * 40));
     boss.state = 'tractor_approach';
-    boss.path = buildTractorApproachPath({ x: boss.x, y: boss.y }, targetX, this.gameH);
+    boss.path = buildTractorApproachPath({ x: boss.x, y: boss.y }, targetX, this.getPlayH());
     boss.pathT = 0;
     boss.pathSpeed = 195 + Math.min(50, this.stage * 5);
     this.sound.playDive();
@@ -963,7 +1006,7 @@ export class GalagaEngine {
 
   private launchBossWithEscorts(boss: Enemy): void {
     const groupId = this.nextDiveGroupId++;
-    const basePath = buildBossDivePath({ x: boss.x, y: boss.y }, this.player.x, this.gameH);
+    const basePath = buildBossDivePath({ x: boss.x, y: boss.y }, this.player.x, this.getPlayH());
     const diveSpeed = 195 + Math.min(85, this.stage * 9);
 
     boss.state = 'diving';
@@ -1018,10 +1061,11 @@ export class GalagaEngine {
   private startEnemyDive(e: Enemy): void {
     const diveSpeed = 200 + Math.min(90, this.stage * 10);
     e.state = 'diving';
+    const playH = this.getPlayH();
     e.path =
       e.type === 'bee'
-        ? buildBeeDivePath({ x: e.x, y: e.y }, this.player.x, this.gameH)
-        : buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x, this.gameH);
+        ? buildBeeDivePath({ x: e.x, y: e.y }, this.player.x, playH)
+        : buildButterflyDivePath({ x: e.x, y: e.y }, this.player.x, playH);
     e.pathT = 0;
     e.pathSpeed = diveSpeed;
     e.shotsLeft = Math.min(2, 1 + Math.floor(this.stage / 3));
@@ -1460,55 +1504,67 @@ export class GalagaEngine {
   private spawnEnemyExplosion(e: Enemy): void {
     const palette =
       e.type === 'boss'
-        ? ['#7ef3ff', '#22d3ee', '#ffe147', '#ff3550']
+        ? ['#ffffff', '#ffe147', '#22df62', '#38e8ff', '#ff3550']
         : e.type === 'butterfly'
-          ? ['#ff4d6d', '#ffe147', '#ffffff']
-          : ['#ffe147', '#38bdf8', '#ffffff'];
+          ? ['#ffffff', '#ff3550', '#ffe147', '#38bdf8']
+          : ['#ffffff', '#ffe147', '#3b82f6', '#ff3550'];
 
     this.explosions.push({
       x: e.x,
       y: e.y,
       age: 0,
-      duration: e.type === 'boss' ? 0.48 : 0.34,
+      duration: e.type === 'boss' ? 0.5 : 0.38,
       maxRadius: e.type === 'boss' ? 28 : 20,
       isPlayer: false,
       colors: palette,
     });
-    this.spawnSparks(e.x, e.y, palette[0], e.type === 'boss' ? 18 : 11);
+    this.spawnPixelShatter(e.x, e.y, palette, e.type === 'boss' ? 30 : 20, 145);
   }
 
   private spawnPlayerExplosion(x: number, y: number): void {
+    const palette = ['#ffffff', '#ff3550', '#ffe147', '#38bdf8', '#ff7b00'];
     this.explosions.push({
       x,
       y,
       age: 0,
-      duration: 0.72,
-      maxRadius: 42,
+      duration: 0.78,
+      maxRadius: 44,
       isPlayer: true,
-      colors: ['#ffffff', '#ffe147', '#ff4d6d', '#38bdf8'],
+      colors: palette,
     });
-    this.spawnSparks(x, y, '#ff4d6d', 24);
-    this.spawnSparks(x, y, '#ffe147', 16);
+    this.spawnPixelShatter(x, y, palette, 46, 175);
   }
 
-  private spawnSparks(x: number, y: number, color: string, count: number): void {
+  private spawnPixelShatter(
+    x: number,
+    y: number,
+    colors: string[],
+    count: number,
+    maxSpeed: number,
+  ): void {
     for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const spd = 45 + Math.random() * 145;
+      // Slightly quantized 16-direction retro burst + organic jitter
+      const sector = (Math.floor(Math.random() * 16) / 16) * Math.PI * 2;
+      const a = sector + (Math.random() - 0.5) * 0.28;
+      const spd = 28 + Math.random() * maxSpeed;
       this.particles.push({
-        x,
-        y,
+        x: x + (Math.random() - 0.5) * 8,
+        y: y + (Math.random() - 0.5) * 8,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd,
         life: 0,
-        maxLife: 0.25 + Math.random() * 0.35,
-        color,
-        size: 1.6 + Math.random() * 2.2,
-        kind: i % 2 === 0 ? 'shard' : 'spark',
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 14,
+        maxLife: 0.28 + Math.random() * 0.42,
+        color: colors[i % colors.length],
+        size: i % 3 === 0 ? 3 : 2,
+        kind: 'spark',
+        angle: 0,
+        spin: 0,
       });
     }
+  }
+
+  private spawnSparks(x: number, y: number, color: string, count: number): void {
+    this.spawnPixelShatter(x, y, [color, '#ffffff', '#ffe147'], count, 120);
   }
 
   private updateEffects(dt: number): void {
@@ -1547,8 +1603,10 @@ export class GalagaEngine {
 
     return {
       gameH: this.gameH,
+      playH: this.getPlayH(),
       phase: this.phase,
       paused: this.paused,
+      pointerActive: this.pointerActive,
       time: this.time,
       score: this.score,
       highScore: this.highScore,

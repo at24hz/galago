@@ -1,4 +1,4 @@
-const CACHE_NAME = 'galago-pwa-v2';
+const CACHE_NAME = 'galago-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

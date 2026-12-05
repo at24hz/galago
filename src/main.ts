@@ -34,6 +34,7 @@ function bootstrap(): void {
   let pointerFireHeld = false;
   const syncFireHeld = (): void => {
     input.fireHeld = keyFireHeld || pointerFireHeld;
+    engine.setPointerActive(pointerFireHeld);
   };
 
   let cssWidth = GAME_W;
@@ -43,11 +44,11 @@ function bootstrap(): void {
   const resizeCanvas = (): void => {
     const rect = bezel.getBoundingClientRect();
     const maxW = Math.max(200, rect.width);
-    const maxH = Math.max(280, rect.height);
+    const maxH = Math.max(300, rect.height);
 
-    // Dynamically expand logical height on tall portrait screens while keeping classic proportions
+    // Dynamically expand logical height (including dedicated 74px lower touch zone)
     const targetLogicalH = Math.round(
-      Math.max(480, Math.min(680, GAME_W * (maxH / maxW))),
+      Math.max(540, Math.min(750, GAME_W * (maxH / maxW))),
     );
     engine.setViewportHeight(targetLogicalH);
 
@@ -74,18 +75,41 @@ function bootstrap(): void {
   resizeObserver.observe(bezel);
   window.addEventListener('resize', resizeCanvas);
 
-  // Toolbar controls
+  // Toolbar & Pause Menu Controls
   const btnSound = document.getElementById('btn-sound') as HTMLButtonElement | null;
   const iconSound = document.getElementById('icon-sound');
   const btnPause = document.getElementById('btn-pause') as HTMLButtonElement | null;
   const iconPause = document.getElementById('icon-pause');
   const btnInstall = document.getElementById('btn-install') as HTMLButtonElement | null;
 
+  const pauseMenu = document.getElementById('pause-menu');
+  const btnResume = document.getElementById('btn-resume') as HTMLButtonElement | null;
+  const btnRestart = document.getElementById('btn-restart') as HTMLButtonElement | null;
+  const btnQuit = document.getElementById('btn-quit') as HTMLButtonElement | null;
+
+  const clearInputs = (): void => {
+    activePointerId = null;
+    mouseDragged = false;
+    pointerFireHeld = false;
+    keyFireHeld = false;
+    input.left = false;
+    input.right = false;
+    input.firePressed = false;
+    input.pointerX = null;
+    syncFireHeld();
+  };
+
   const syncSoundUI = (): void => {
     if (iconSound) iconSound.textContent = sound.isMuted() ? '🔇' : '🔊';
   };
+
   const syncPauseUI = (): void => {
-    if (iconPause) iconPause.textContent = engine.isPaused() ? '▶' : '⏸';
+    const paused = engine.isPaused();
+    if (iconPause) iconPause.textContent = paused ? '▶' : '⏸';
+    pauseMenu?.classList.toggle('hidden', !paused);
+    if (paused) {
+      clearInputs();
+    }
   };
 
   btnSound?.addEventListener('click', () => {
@@ -97,6 +121,26 @@ function bootstrap(): void {
   btnPause?.addEventListener('click', () => {
     sound.unlock();
     engine.togglePause();
+    syncPauseUI();
+  });
+
+  btnResume?.addEventListener('click', () => {
+    sound.unlock();
+    engine.setPaused(false);
+    syncPauseUI();
+  });
+
+  btnRestart?.addEventListener('click', () => {
+    sound.unlock();
+    clearInputs();
+    engine.startNewGame();
+    syncPauseUI();
+  });
+
+  btnQuit?.addEventListener('click', () => {
+    sound.unlock();
+    clearInputs();
+    engine.quitToTitle();
     syncPauseUI();
   });
 
@@ -114,6 +158,20 @@ function bootstrap(): void {
 
     sound.unlock();
 
+    if ((ev.code === 'KeyP' || ev.code === 'Escape') && !ev.repeat) {
+      engine.togglePause();
+      syncPauseUI();
+      return;
+    }
+
+    if (ev.code === 'KeyM' && !ev.repeat) {
+      sound.toggleMute();
+      syncSoundUI();
+      return;
+    }
+
+    if (engine.isPaused()) return;
+
     if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') {
       input.left = true;
       input.pointerX = null;
@@ -126,12 +184,6 @@ function bootstrap(): void {
       }
       keyFireHeld = true;
       syncFireHeld();
-    } else if ((ev.code === 'KeyP' || ev.code === 'Escape') && !ev.repeat) {
-      engine.togglePause();
-      syncPauseUI();
-    } else if (ev.code === 'KeyM' && !ev.repeat) {
-      sound.toggleMute();
-      syncSoundUI();
     }
   };
 
@@ -149,7 +201,7 @@ function bootstrap(): void {
   window.addEventListener('keydown', handleKeyDown, { passive: false });
   window.addEventListener('keyup', handleKeyUp);
 
-  // Touch & Mouse hold = Auto Fire + drag steering
+  // Touch & Mouse hold = Auto Fire + drag steering (lower touch zone & full canvas)
   let activePointerId: number | null = null;
   let pointerStartX = 0;
   let mouseDragged = false;
@@ -160,6 +212,7 @@ function bootstrap(): void {
   };
 
   canvas.addEventListener('pointerdown', (ev) => {
+    if (engine.isPaused()) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
     sound.unlock();
@@ -188,7 +241,7 @@ function bootstrap(): void {
   });
 
   canvas.addEventListener('pointermove', (ev) => {
-    if (activePointerId !== ev.pointerId) return;
+    if (activePointerId !== ev.pointerId || engine.isPaused()) return;
     if (ev.pointerType !== 'mouse') {
       input.pointerX = clientToGameX(ev.clientX);
     } else {
@@ -213,16 +266,7 @@ function bootstrap(): void {
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('lostpointercapture', endPointer);
 
-  // Clear pointer hold if window loses focus
-  window.addEventListener('blur', () => {
-    activePointerId = null;
-    pointerFireHeld = false;
-    keyFireHeld = false;
-    input.left = false;
-    input.right = false;
-    input.pointerX = null;
-    syncFireHeld();
-  });
+  window.addEventListener('blur', clearInputs);
 
   // Auto-pause when tab/app goes into background
   document.addEventListener('visibilitychange', () => {
@@ -232,7 +276,7 @@ function bootstrap(): void {
       engine.getPhase() !== 'title' &&
       engine.getPhase() !== 'game_over'
     ) {
-      engine.togglePause();
+      engine.setPaused(true);
       syncPauseUI();
     }
   });

@@ -106,8 +106,8 @@ export class VectorRenderer {
         state.player.invulnerableTimer > 0 && Math.floor(state.time * 16) % 2 === 0;
       if (!blink) {
         if (state.player.dual) {
-          this.drawFighter(state.player.x - 13, state.player.y, 1, 0, false, true, state.time);
-          this.drawFighter(state.player.x + 13, state.player.y, 1, 0, false, true, state.time);
+          this.drawFighter(state.player.x - 15, state.player.y, 1, 0, false, true, state.time);
+          this.drawFighter(state.player.x + 15, state.player.y, 1, 0, false, true, state.time);
         } else {
           this.drawFighter(state.player.x, state.player.y, 1, 0, false, true, state.time);
         }
@@ -192,9 +192,9 @@ export class VectorRenderer {
     if (showThruster) {
       const frame = Math.floor(time * 24) % 2;
       ctx.fillStyle = isCapturedRed ? '#ff944d' : '#38e8ff';
-      ctx.fillRect(-2.4, 12.6, 4.8, frame === 0 ? 3.8 : 5.2);
+      ctx.fillRect(-2.8, 14.8, 5.6, frame === 0 ? 4.4 : 6.0);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-1.2, 12.6, 2.4, frame === 0 ? 2.2 : 3.2);
+      ctx.fillRect(-1.4, 14.8, 2.8, frame === 0 ? 2.6 : 3.8);
     }
 
     ctx.shadowColor = isCapturedRed ? 'rgba(255, 56, 85, 0.35)' : 'rgba(126, 243, 255, 0.25)';
@@ -203,7 +203,7 @@ export class VectorRenderer {
       ctx,
       FIGHTER_SPRITE,
       isCapturedRed ? CAPTURED_FIGHTER_PALETTE : FIGHTER_PALETTE,
-      1.65,
+      1.92,
     );
     ctx.shadowBlur = 0;
 
@@ -234,7 +234,7 @@ export class VectorRenderer {
       ctx.shadowColor =
         enemy.hp <= 1 ? 'rgba(96, 165, 250, 0.4)' : 'rgba(34, 223, 98, 0.3)';
       ctx.shadowBlur = 5;
-      drawPixelSprite(ctx, frameIdx === 0 ? BOSS_FRAME_0 : BOSS_FRAME_1, palette, 1.65);
+      drawPixelSprite(ctx, frameIdx === 0 ? BOSS_FRAME_0 : BOSS_FRAME_1, palette, 1.92);
       ctx.shadowBlur = 0;
     } else if (enemy.type === 'butterfly') {
       ctx.shadowColor = 'rgba(255, 43, 74, 0.28)';
@@ -243,7 +243,7 @@ export class VectorRenderer {
         ctx,
         frameIdx === 0 ? BUTTERFLY_FRAME_0 : BUTTERFLY_FRAME_1,
         BUTTERFLY_PALETTE,
-        1.65,
+        1.9,
       );
       ctx.shadowBlur = 0;
     } else if (enemy.type === 'bee') {
@@ -251,12 +251,12 @@ export class VectorRenderer {
         ctx,
         frameIdx === 0 ? BEE_FRAME_0 : BEE_FRAME_1,
         BEE_PALETTE,
-        1.6,
+        1.85,
       );
     } else if (enemy.type === 'scorpion') {
-      drawPixelSprite(ctx, SCORPION_FRAME_0, SCORPION_PALETTE, 1.65);
+      drawPixelSprite(ctx, SCORPION_FRAME_0, SCORPION_PALETTE, 1.9);
     } else if (enemy.type === 'dragonfly') {
-      drawPixelSprite(ctx, DRAGONFLY_FRAME_0, DRAGONFLY_PALETTE, 1.65);
+      drawPixelSprite(ctx, DRAGONFLY_FRAME_0, DRAGONFLY_PALETTE, 1.9);
     } else if (enemy.type === 'captured_fighter') {
       this.drawFighter(0, 0, 0.92, 0, true, false, time);
     }
@@ -337,19 +337,19 @@ export class VectorRenderer {
     if (b.fromPlayer) {
       // Classic Galaga pixel missile (red tip, white core, blue side fins)
       ctx.fillStyle = '#ff2e4c';
-      ctx.fillRect(-1.5, -7, 3, 3);
+      ctx.fillRect(-1.8, -8, 3.6, 3.5);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-1.5, -4, 3, 7);
+      ctx.fillRect(-1.8, -4.5, 3.6, 8);
       ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(-3, 1, 1.5, 3);
-      ctx.fillRect(1.5, 1, 1.5, 3);
+      ctx.fillRect(-3.6, 1.5, 1.8, 3.5);
+      ctx.fillRect(1.8, 1.5, 1.8, 3.5);
     } else {
       // Flashing retro enemy pixel bolt
       const blink = Math.floor(time * 20) % 2 === 0;
       ctx.fillStyle = blink ? '#ff3550' : '#ff9900';
-      ctx.fillRect(-3, -3, 6, 6);
+      ctx.fillRect(-3.5, -3.5, 7, 7);
       ctx.fillStyle = '#fff3b0';
-      ctx.fillRect(-1.5, -1.5, 3, 3);
+      ctx.fillRect(-1.8, -1.8, 3.6, 3.6);
     }
 
     ctx.restore();
@@ -363,7 +363,7 @@ export class VectorRenderer {
     const frameIdx = Math.min(frames.length - 1, Math.floor(t * frames.length));
 
     // Slightly expand pixel pitch on later shatter frames so dots fly visibly outward
-    const basePx = exp.isPlayer ? 2.15 : exp.maxRadius > 24 ? 2.15 : 1.75;
+    const basePx = exp.isPlayer ? 2.5 : exp.maxRadius > 24 ? 2.45 : 2.05;
     const pxSize = basePx * (1 + frameIdx * 0.14);
 
     ctx.save();
@@ -488,23 +488,21 @@ export class VectorRenderer {
     ctx.fillStyle = state.pointerActive ? 'rgba(56, 232, 255, 0.7)' : 'rgba(56, 232, 255, 0.3)';
     ctx.fillRect(0, topY, GAME_W, 1.5);
 
-    // Inner framed slide pad extends close to the bottom edge with minimal home-bar clearance
-    const bottomClear = Math.min(16, Math.round(state.safeBottom * 0.5));
-    const usableH = Math.max(46, h - bottomClear);
-    const padX = 12;
-    const padY = topY + 8;
-    const padW = GAME_W - 24;
-    const padH = Math.max(42, usableH - 14);
+    // Inner framed slide pad fills down to the very bottom edge (no wasted dead band!)
+    const padX = 10;
+    const padY = topY + 7;
+    const padW = GAME_W - 20;
+    const padH = Math.max(60, h - 14);
 
     ctx.fillStyle = state.pointerActive
-      ? 'rgba(18, 36, 74, 0.52)'
-      : 'rgba(12, 22, 48, 0.42)';
+      ? 'rgba(18, 36, 74, 0.56)'
+      : 'rgba(12, 22, 48, 0.44)';
     ctx.fillRect(padX, padY, padW, padH);
 
     // Crisp retro pixel corner brackets
-    const bracketColor = state.pointerActive ? '#38e8ff' : 'rgba(92, 148, 230, 0.55)';
+    const bracketColor = state.pointerActive ? '#38e8ff' : 'rgba(92, 148, 230, 0.58)';
     ctx.fillStyle = bracketColor;
-    const bLen = 10;
+    const bLen = 12;
     // Top-left
     ctx.fillRect(padX, padY, bLen, 2);
     ctx.fillRect(padX, padY, 2, bLen);
@@ -518,29 +516,29 @@ export class VectorRenderer {
     ctx.fillRect(padX + padW - bLen, padY + padH - 2, bLen, 2);
     ctx.fillRect(padX + padW - 2, padY + padH - bLen, 2, bLen);
 
-    // Subtle horizontal pixel track ticks
-    const trackY = Math.round(padY + padH * 0.5);
-    ctx.fillStyle = 'rgba(126, 243, 255, 0.14)';
+    // Horizontal pixel track rail centered in the roomy touch pad
+    const trackY = Math.round(padY + padH * 0.44);
+    ctx.fillStyle = 'rgba(126, 243, 255, 0.16)';
     for (let tx = padX + 18; tx < padX + padW - 18; tx += 12) {
       ctx.fillRect(tx, trackY - 1, 4, 2);
     }
 
-    // Guide label
-    ctx.font = '800 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    // Guide label comfortably above the thin iOS home bar while keeping the pad flush to bottom
+    ctx.font = '800 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = state.pointerActive
-      ? 'rgba(126, 243, 255, 0.85)'
-      : 'rgba(148, 178, 224, 0.55)';
-    ctx.fillText('◀   SLIDE & HOLD TO FIRE   ▶', GAME_W / 2, padY + padH * 0.74);
+      ? 'rgba(126, 243, 255, 0.9)'
+      : 'rgba(148, 178, 224, 0.6)';
+    ctx.fillText('◀   SLIDE & HOLD TO FIRE   ▶', GAME_W / 2, padY + padH * 0.68);
 
-    // Live glowing thumb/ship alignment indicator puck on top edge of track
-    const clampedX = Math.max(padX + 20, Math.min(padX + padW - 20, state.player.x));
-    const puckW = state.player.dual ? 38 : 26;
-    ctx.fillStyle = state.pointerActive ? '#38e8ff' : 'rgba(56, 232, 255, 0.45)';
-    ctx.fillRect(Math.round(clampedX - puckW / 2), padY + 8, puckW, 4);
+    // Live glowing thumb/ship alignment indicator puck
+    const clampedX = Math.max(padX + 24, Math.min(padX + padW - 24, state.player.x));
+    const puckW = state.player.dual ? 44 : 30;
+    ctx.fillStyle = state.pointerActive ? '#38e8ff' : 'rgba(56, 232, 255, 0.5)';
+    ctx.fillRect(Math.round(clampedX - puckW / 2), padY + 11, puckW, 5);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(Math.round(clampedX - 4), padY + 8, 8, 4);
+    ctx.fillRect(Math.round(clampedX - 5), padY + 11, 10, 5);
 
     ctx.restore();
   }
@@ -637,35 +635,35 @@ export class VectorRenderer {
     const frameIdx = Math.floor(time * 3.2) % 2;
     for (const r of rows) {
       ctx.save();
-      ctx.translate(88, r.y);
+      ctx.translate(74, r.y);
       if (r.type === 'boss') {
         drawPixelSprite(
           ctx,
           frameIdx === 0 ? BOSS_FRAME_0 : BOSS_FRAME_1,
           BOSS_HEALTHY_PALETTE,
-          1.45,
+          1.6,
         );
       } else if (r.type === 'butterfly') {
         drawPixelSprite(
           ctx,
           frameIdx === 0 ? BUTTERFLY_FRAME_0 : BUTTERFLY_FRAME_1,
           BUTTERFLY_PALETTE,
-          1.45,
+          1.6,
         );
       } else {
-        drawPixelSprite(ctx, frameIdx === 0 ? BEE_FRAME_0 : BEE_FRAME_1, BEE_PALETTE, 1.45);
+        drawPixelSprite(ctx, frameIdx === 0 ? BEE_FRAME_0 : BEE_FRAME_1, BEE_PALETTE, 1.6);
       }
       ctx.restore();
 
       ctx.textAlign = 'left';
       ctx.font = '700 11px ui-monospace, monospace';
       ctx.fillStyle = '#e2ecff';
-      ctx.fillText(r.label, 114, r.y);
+      ctx.fillText(r.label, 102, r.y);
 
       ctx.textAlign = 'right';
       ctx.font = '700 11px ui-monospace, monospace';
       ctx.fillStyle = '#7ef3ff';
-      ctx.fillText(r.pts, GAME_W - 36, r.y);
+      ctx.fillText(r.pts, GAME_W - 28, r.y);
     }
 
     // Mini fighter preview

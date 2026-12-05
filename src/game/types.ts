@@ -1,6 +1,6 @@
-export const GAME_W = 360;
+export const GAME_W = 340;
 export const GAME_H = 580;
-export const TOUCH_ZONE_H = 74;
+export const TOUCH_ZONE_H = 104;
 
 export type EnemyType = 'boss' | 'butterfly' | 'bee' | 'scorpion' | 'dragonfly' | 'captured_fighter';
 

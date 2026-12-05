@@ -37,57 +37,68 @@ function bootstrap(): void {
     engine.setPointerActive(pointerFireHeld);
   };
 
-  // Probe exact iOS/Android CSS safe-area insets in px
+  // Probe exact iOS/Android CSS safe-area insets and full 100lvh height in px
   const safeProbe = document.createElement('div');
   safeProbe.style.cssText =
-    'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+    'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
   document.body.appendChild(safeProbe);
 
-  const readSafeInsetsCss = (): { top: number; bottom: number } => {
+  const readSafeInsetsCss = (): { top: number; bottom: number; lvh: number } => {
     const cs = getComputedStyle(safeProbe);
     return {
       top: Number.parseFloat(cs.paddingTop) || 0,
       bottom: Number.parseFloat(cs.paddingBottom) || 0,
+      lvh: safeProbe.getBoundingClientRect().height || 0,
     };
   };
 
   const arcadeShell = document.getElementById('app') as HTMLElement | null;
   const nav = navigator as Navigator & { standalone?: boolean };
-  const isIOSStandalone =
-    nav.standalone === true ||
-    (window.matchMedia('(display-mode: standalone)').matches &&
-      /iPhone|iPad|iPod/i.test(navigator.userAgent));
+  const isStandalone =
+    nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
   let cssWidth = GAME_W;
   let cssHeight = GAME_H;
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
 
   const resizeCanvas = (): void => {
+    const safeCss = readSafeInsetsCss();
     const isPortrait = window.innerHeight >= window.innerWidth;
     const isPortraitMobile = window.innerWidth < 720 && isPortrait;
 
-    // On iOS standalone PWA with black-translucent status bar, window.innerHeight can be shorter
-    // than physical screen height by safe-area-inset-top (~59px), creating a white bottom gap.
-    // Expand the container & canvas directly to the full physical screen height.
-    if (isIOSStandalone && isPortraitMobile && arcadeShell) {
+    let maxW: number;
+    let maxH: number;
+
+    if (isPortraitMobile) {
       const screenPortraitW = Math.min(window.screen.width, window.screen.height);
       const screenPortraitH = Math.max(window.screen.width, window.screen.height);
-      const matchesScreen = Math.abs(window.innerWidth - screenPortraitW) <= 8;
-      const targetFullH = matchesScreen
-        ? Math.max(window.innerHeight, screenPortraitH)
-        : window.innerHeight;
-      arcadeShell.style.height = `${targetFullH}px`;
-      document.documentElement.style.height = `${targetFullH}px`;
-      document.body.style.height = `${targetFullH}px`;
-    } else if (arcadeShell) {
-      arcadeShell.style.height = '';
-      document.documentElement.style.height = '';
-      document.body.style.height = '';
-    }
+      const matchesScreenW = Math.abs(window.innerWidth - screenPortraitW) <= 12;
 
-    const rect = bezel.getBoundingClientRect();
-    const maxW = Math.max(200, rect.width);
-    const maxH = Math.max(300, rect.height);
+      maxW = Math.max(200, window.innerWidth);
+      if (isStandalone) {
+        // Standalone PWA: take the tallest true physical viewport height to eliminate bottom dead gap
+        const candidates = [window.innerHeight, safeCss.lvh];
+        if (matchesScreenW) candidates.push(screenPortraitH);
+        maxH = Math.max(300, ...candidates);
+      } else {
+        maxH = Math.max(300, window.innerHeight, bezel.getBoundingClientRect().height);
+      }
+
+      if (arcadeShell) {
+        arcadeShell.style.height = `${maxH}px`;
+        document.documentElement.style.height = `${maxH}px`;
+        document.body.style.height = `${maxH}px`;
+      }
+    } else {
+      if (arcadeShell) {
+        arcadeShell.style.height = '';
+        document.documentElement.style.height = '';
+        document.body.style.height = '';
+      }
+      const rect = bezel.getBoundingClientRect();
+      maxW = Math.max(200, rect.width);
+      maxH = Math.max(300, rect.height);
+    }
 
     let w: number;
     let h: number;
@@ -97,9 +108,9 @@ function bootstrap(): void {
       // Fill 100% edge-to-edge on portrait phones (zero white/black margins)
       w = maxW;
       h = maxH;
-      targetLogicalH = Math.round(Math.max(540, Math.min(980, GAME_W * (maxH / maxW))));
+      targetLogicalH = Math.round(Math.max(540, Math.min(1020, GAME_W * (maxH / maxW))));
     } else {
-      targetLogicalH = Math.round(Math.max(540, Math.min(780, GAME_W * (maxH / maxW))));
+      targetLogicalH = Math.round(Math.max(540, Math.min(820, GAME_W * (maxH / maxW))));
       const aspect = GAME_W / targetLogicalH;
       w = maxW;
       h = w / aspect;
@@ -113,7 +124,6 @@ function bootstrap(): void {
     cssHeight = Math.ceil(h);
     dpr = Math.min(window.devicePixelRatio || 1, 3);
 
-    const safeCss = readSafeInsetsCss();
     const scaleToLogical = targetLogicalH / Math.max(1, cssHeight);
     engine.setViewportSize(
       targetLogicalH,
@@ -128,9 +138,13 @@ function bootstrap(): void {
   };
 
   resizeCanvas();
+  // Re-measure after initial iOS standalone layout & safe-area settle
+  requestAnimationFrame(resizeCanvas);
+  window.setTimeout(resizeCanvas, 180);
   const resizeObserver = new ResizeObserver(resizeCanvas);
   resizeObserver.observe(bezel);
   window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => window.setTimeout(resizeCanvas, 120));
   window.visualViewport?.addEventListener('resize', resizeCanvas);
 
   // Toolbar & Pause Menu Controls

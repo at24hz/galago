@@ -49,13 +49,15 @@ body {
   overflow: hidden;
 }
 
-/* iOS standalone PWA with black-translucent status bar: use full 100vh to eliminate the ~59px bottom white gap */
+/* Standalone PWA: use full physical 100lvh / 100vh so no dead band remains at bottom */
 @media (display-mode: standalone) {
   html,
   body,
   .arcade-shell {
     height: 100vh;
+    height: 100lvh;
     min-height: 100vh;
+    min-height: 100lvh;
   }
 }
 

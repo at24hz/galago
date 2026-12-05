@@ -98,17 +98,16 @@ export class GalagaEngine {
   }
 
   private getPlayH(): number {
-    // Keep only compact home-indicator clearance so the battlefield expands as low as possible
-    const bottomReserve = Math.min(18, Math.round(this.safeBottom * 0.55));
-    return Math.max(360, this.gameH - TOUCH_ZONE_H - bottomReserve);
+    // No extra bottom reserve — touch zone spans right down to the bottom edge of the screen
+    return Math.max(360, this.gameH - TOUCH_ZONE_H);
   }
 
   private getPlayerY(): number {
-    return this.getPlayH() - 46;
+    return this.getPlayH() - 50;
   }
 
   public setViewportSize(h: number, safeTop = 0, safeBottom = 0): void {
-    const nextH = Math.max(540, Math.min(980, Math.round(h)));
+    const nextH = Math.max(540, Math.min(1020, Math.round(h)));
     const nextTop = Math.max(0, Math.min(90, Math.round(safeTop)));
     const nextBot = Math.max(0, Math.min(70, Math.round(safeBottom)));
     if (nextH === this.gameH && nextTop === this.safeTop && nextBot === this.safeBottom) {
@@ -333,10 +332,10 @@ export class GalagaEngine {
   /** Classic 40-enemy Galaga Formation Layout */
   private spawnNormalStage(): void {
     this.enemies = [];
-    const colSpacing = 27.5;
-    const rowSpacing = 25;
+    const colSpacing = 28.5;
+    const rowSpacing = 27;
     const leftX = GAME_W / 2 - 4.5 * colSpacing;
-    const topY = this.safeTop + 76;
+    const topY = this.safeTop + 78;
 
     interface SlotDef {
       type: EnemyType;
@@ -502,14 +501,14 @@ export class GalagaEngine {
 
   private getFormationPosition(enemy: Enemy): { x: number; y: number } {
     const cx = GAME_W / 2;
-    const cy = this.safeTop + 130;
+    const cy = this.safeTop + 136;
     if (!this.formationFormed) {
-      const sway = Math.sin(this.formationTime * 1.45) * 18;
+      const sway = Math.sin(this.formationTime * 1.45) * 14;
       return { x: enemy.baseFormX + sway, y: enemy.baseFormY };
     }
     // Iconic Galaga radial breathing pulse + subtle sway
-    const breath = 1 + 0.085 * Math.sin(this.formationTime * 2.55);
-    const sway = Math.sin(this.formationTime * 1.05) * 10;
+    const breath = 1 + 0.068 * Math.sin(this.formationTime * 2.55);
+    const sway = Math.sin(this.formationTime * 1.05) * 9;
     return {
       x: cx + (enemy.baseFormX - cx) * breath + sway,
       y: cy + (enemy.baseFormY - cy) * breath,
@@ -642,7 +641,7 @@ export class GalagaEngine {
       this.fireCooldown = Math.max(0, this.fireCooldown - dt);
     }
 
-    const halfShipW = this.player.dual ? 24 : 13;
+    const halfShipW = this.player.dual ? 29 : 16;
     let moveDir = 0;
     if (input.left) moveDir -= 1;
     if (input.right) moveDir += 1;
@@ -670,18 +669,18 @@ export class GalagaEngine {
       if (activePlayerBullets + needed <= maxBullets) {
         if (this.player.dual) {
           this.bullets.push(
-            { x: this.player.x - 11.5, y: this.player.y - 14, vx: 0, vy: -PLAYER_BULLET_SPEED, fromPlayer: true, radius: 3.5 },
-            { x: this.player.x + 11.5, y: this.player.y - 14, vx: 0, vy: -PLAYER_BULLET_SPEED, fromPlayer: true, radius: 3.5 },
+            { x: this.player.x - 15, y: this.player.y - 16, vx: 0, vy: -PLAYER_BULLET_SPEED, fromPlayer: true, radius: 4 },
+            { x: this.player.x + 15, y: this.player.y - 16, vx: 0, vy: -PLAYER_BULLET_SPEED, fromPlayer: true, radius: 4 },
           );
           this.shotsFired += 2;
         } else {
           this.bullets.push({
             x: this.player.x,
-            y: this.player.y - 14,
+            y: this.player.y - 16,
             vx: 0,
             vy: -PLAYER_BULLET_SPEED,
             fromPlayer: true,
-            radius: 3.5,
+            radius: 4,
           });
           this.shotsFired += 1;
         }
@@ -1252,10 +1251,10 @@ export class GalagaEngine {
       }
     } else if (ra.stage === 'descend') {
       // Player smoothly slides to center-left while rescued ship descends beside it
-      const center = Math.max(44, Math.min(GAME_W - 44, this.player.x));
-      this.player.x += (center - 11.5 - this.player.x) * Math.min(1, dt * 6);
+      const center = Math.max(46, Math.min(GAME_W - 46, this.player.x));
+      this.player.x += (center - 15 - this.player.x) * Math.min(1, dt * 6);
       const playerY = this.getPlayerY();
-      const targetX = center + 11.5;
+      const targetX = center + 15;
       const dx = targetX - ra.x;
       const dy = playerY - ra.y;
       const dist = Math.hypot(dx, dy);
@@ -1293,7 +1292,7 @@ export class GalagaEngine {
         const e = this.enemies[ei];
         if (e.state === 'waiting') continue;
 
-        const hitRadius = e.type === 'boss' ? 14 : 11.5;
+        const hitRadius = e.type === 'boss' ? 16.5 : 13.5;
         if (Math.hypot(b.x - e.x, b.y - e.y) <= hitRadius + b.radius) {
           this.bullets.splice(bi, 1);
           this.shotsHit += 1;
@@ -1309,8 +1308,8 @@ export class GalagaEngine {
 
     const shipCenters = this.player.dual
       ? [
-          { x: this.player.x - 11.5, side: -1 },
-          { x: this.player.x + 11.5, side: 1 },
+          { x: this.player.x - 15, side: -1 },
+          { x: this.player.x + 15, side: 1 },
         ]
       : [{ x: this.player.x, side: 0 }];
 
@@ -1320,7 +1319,7 @@ export class GalagaEngine {
       if (b.fromPlayer) continue;
 
       for (const s of shipCenters) {
-        if (Math.hypot(b.x - s.x, b.y - this.player.y) < 10.5 + b.radius) {
+        if (Math.hypot(b.x - s.x, b.y - this.player.y) < 12 + b.radius) {
           this.bullets.splice(bi, 1);
           this.hitPlayer(s.x, s.side);
           return;
@@ -1333,7 +1332,7 @@ export class GalagaEngine {
       const e = this.enemies[ei];
       if (e.state === 'waiting') continue;
       for (const s of shipCenters) {
-        if (Math.hypot(e.x - s.x, e.y - this.player.y) < 17) {
+        if (Math.hypot(e.x - s.x, e.y - this.player.y) < 20) {
           this.destroyEnemy(ei, false);
           this.hitPlayer(s.x, s.side);
           return;
@@ -1450,7 +1449,7 @@ export class GalagaEngine {
     if (this.player.dual) {
       // Only the hit ship explodes; surviving ship stays active!
       this.player.dual = false;
-      this.player.x = hitSide < 0 ? this.player.x + 11.5 : this.player.x - 11.5;
+      this.player.x = hitSide < 0 ? this.player.x + 15 : this.player.x - 15;
       this.player.invulnerableTimer = 1.8;
       return;
     }
@@ -1576,7 +1575,7 @@ export class GalagaEngine {
         life: 0,
         maxLife: 0.28 + Math.random() * 0.42,
         color: colors[i % colors.length],
-        size: i % 3 === 0 ? 3 : 2,
+        size: i % 3 === 0 ? 3.5 : 2.5,
         kind: 'spark',
         angle: 0,
         spin: 0,

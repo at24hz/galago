@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050712" />
+    <meta name="description" content="고전 아케이드 게임 Galaga를 깔끔한 고해상도 벡터 그래픽과 Web Audio 신스 사운드로 재현한 PWA 웹앱" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="GALAGO" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>GALAGO — Classic Vector Arcade</title>
+  </head>
+  <body>
+    <div id="app" class="arcade-shell">
+      <div class="cabinet-frame">
+        <div class="top-toolbar" role="toolbar" aria-label="게임 제어">
+          <button id="btn-sound" class="tool-btn" type="button" aria-label="사운드 켜기/끄기" title="사운드 (M)">
+            <span id="icon-sound">🔊</span>
+          </button>
+          <button id="btn-pause" class="tool-btn" type="button" aria-label="일시정지" title="일시정지 (P)">
+            <span id="icon-pause">⏸</span>
+          </button>
+          <button id="btn-install" class="tool-btn install-btn hidden" type="button" aria-label="앱 설치" title="PWA 앱 설치">
+            <span>⬇ INSTALL</span>
+          </button>
+        </div>
+
+        <div class="screen-bezel">
+          <canvas id="game-canvas" aria-label="GALAGO 게임 화면"></canvas>
+        </div>
+
+        <div id="touch-controls" class="touch-controls" aria-label="터치 게임 패드">
+          <div class="touch-dpad">
+            <button id="touch-left" class="pad-btn dir-btn" type="button" aria-label="왼쪽 이동">◀</button>
+            <button id="touch-right" class="pad-btn dir-btn" type="button" aria-label="오른쪽 이동">▶</button>
+          </div>
+          <div class="touch-actions">
+            <button id="touch-auto" class="pad-btn auto-btn" type="button" aria-pressed="false" aria-label="자동 발사 토글">AUTO</button>
+            <button id="touch-fire" class="pad-btn fire-btn" type="button" aria-label="발사">FIRE</button>
+          </div>
+        </div>
+
+        <div class="desktop-hints" aria-hidden="true">
+          <span><kbd>◀</kbd><kbd>▶</kbd> / <kbd>A</kbd><kbd>D</kbd> 이동</span>
+          <span><kbd>SPACE</kbd> / <kbd>Z</kbd> 발사</span>
+          <span><kbd>P</kbd> 일시정지</span>
+          <span><kbd>M</kbd> 음소거</span>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

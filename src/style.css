@@ -1,0 +1,248 @@
+:root {
+  --bg-deep: #04060f;
+  --bezel-bg: #0b0f1e;
+  --bezel-border: #1d2a4a;
+  --accent-cyan: #38e8ff;
+  --accent-red: #ff3b5c;
+  --accent-yellow: #ffd43b;
+  --text-light: #e9f1ff;
+  --text-muted: #7f92b8;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #0c1430 0%, var(--bg-deep) 70%);
+  color: var(--text-light);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.arcade-shell {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 8px) env(safe-area-inset-right, 8px)
+    env(safe-area-inset-bottom, 8px) env(safe-area-inset-left, 8px);
+}
+
+.cabinet-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-height: 100%;
+  width: 100%;
+  max-width: 620px;
+  gap: 8px;
+}
+
+.top-toolbar {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-btn {
+  appearance: none;
+  border: 1px solid rgba(56, 232, 255, 0.28);
+  background: rgba(8, 13, 28, 0.72);
+  color: var(--text-light);
+  border-radius: 999px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    transform 0.12s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.tool-btn:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(16, 28, 58, 0.88);
+}
+
+.tool-btn:active {
+  transform: scale(0.94);
+}
+
+.install-btn {
+  border-color: rgba(255, 212, 59, 0.55);
+  color: var(--accent-yellow);
+  font-size: 11px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.screen-bezel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-canvas {
+  display: block;
+  background: #02030a;
+  border-radius: 12px;
+  border: 1.5px solid var(--bezel-border);
+  box-shadow:
+    0 0 0 1px rgba(56, 232, 255, 0.1),
+    0 18px 50px rgba(0, 0, 0, 0.72),
+    0 0 36px rgba(32, 110, 255, 0.12);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.touch-controls {
+  display: none;
+  width: 100%;
+  max-width: 460px;
+  padding: 6px 4px 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.touch-dpad,
+.touch-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pad-btn {
+  appearance: none;
+  border: 1.5px solid rgba(110, 150, 235, 0.38);
+  background: linear-gradient(180deg, rgba(24, 36, 70, 0.92), rgba(11, 18, 38, 0.96));
+  color: var(--text-light);
+  border-radius: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 6px 16px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.08s ease,
+    background 0.08s ease,
+    border-color 0.08s ease;
+  touch-action: none;
+}
+
+.pad-btn.active,
+.pad-btn:active {
+  transform: scale(0.95);
+  border-color: var(--accent-cyan);
+  background: linear-gradient(180deg, rgba(44, 72, 130, 0.96), rgba(20, 35, 72, 0.98));
+}
+
+.dir-btn {
+  width: 72px;
+  height: 58px;
+  font-size: 22px;
+}
+
+.auto-btn {
+  width: 64px;
+  height: 58px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.auto-btn[aria-pressed='true'] {
+  color: #09111f;
+  background: linear-gradient(180deg, #ffe066, #f5b700);
+  border-color: #fff0a6;
+}
+
+.fire-btn {
+  width: 96px;
+  height: 58px;
+  font-size: 15px;
+  border-color: rgba(255, 75, 102, 0.6);
+  background: linear-gradient(180deg, rgba(220, 42, 74, 0.92), rgba(140, 16, 40, 0.96));
+  color: #ffffff;
+}
+
+.fire-btn.active,
+.fire-btn:active {
+  border-color: #ff99aa;
+  background: linear-gradient(180deg, #ff4d6d, #c9184a);
+}
+
+.desktop-hints {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-bottom: 2px;
+}
+
+.desktop-hints kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 3px;
+  border-radius: 4px;
+  border: 1px solid rgba(127, 146, 184, 0.35);
+  background: rgba(18, 28, 54, 0.75);
+  color: var(--text-light);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 720px) {
+  .touch-controls {
+    display: flex;
+  }
+
+  .desktop-hints {
+    display: none;
+  }
+
+  .top-toolbar {
+    top: 8px;
+    right: 8px;
+  }
+}

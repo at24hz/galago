@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#101a3a" />
+      <stop offset="100%" stop-color="#050712" />
+    </radialGradient>
+    <linearGradient id="hull" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#d4e0f5" />
+    </linearGradient>
+    <linearGradient id="redAccent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d5a" />
+      <stop offset="100%" stop-color="#d9162d" />
+    </linearGradient>
+    <linearGradient id="blueCanopy" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60d5ff" />
+      <stop offset="100%" stop-color="#1968e6" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)" />
+  <!-- Stars -->
+  <circle cx="96" cy="96" r="4" fill="#ffe169" opacity="0.9" />
+  <circle cx="420" cy="118" r="5" fill="#6ee7ff" opacity="0.85" />
+  <circle cx="404" cy="400" r="4" fill="#ff6b8b" opacity="0.85" />
+  <circle cx="110" cy="414" r="3.5" fill="#ffffff" opacity="0.8" />
+  <circle cx="170" cy="150" r="2.5" fill="#a5b4fc" opacity="0.7" />
+  <circle cx="350" cy="170" r="2.5" fill="#fde047" opacity="0.75" />
+
+  <!-- Classic Vector Galaga Fighter -->
+  <g transform="translate(256 266)">
+    <!-- Outer swept wings -->
+    <path d="M-24,-40 L-138,54 L-138,118 L-96,118 L-96,82 L-30,44 Z" fill="url(#hull)" />
+    <path d="M24,-40 L138,54 L138,118 L96,118 L96,82 L30,44 Z" fill="url(#hull)" />
+    <!-- Wingtip red cannons -->
+    <path d="M-138,16 L-120,16 L-116,74 L-138,74 Z" fill="url(#redAccent)" />
+    <path d="M138,16 L120,16 L116,74 L138,74 Z" fill="url(#redAccent)" />
+    <!-- Mid-wing red chevrons -->
+    <path d="M-34,-2 L-82,38 L-82,82 L-48,82 L-48,48 L-28,28 Z" fill="url(#redAccent)" />
+    <path d="M34,-2 L82,38 L82,82 L48,82 L48,48 L28,28 Z" fill="url(#redAccent)" />
+    <!-- Central fuselage -->
+    <path d="M0,-166 L26,-92 L34,62 L52,96 L22,96 L14,122 L-14,122 L-22,96 L-52,96 L-34,62 L-26,-92 Z" fill="url(#hull)" />
+    <!-- Nose red tip -->
+    <path d="M0,-166 L12,-124 L-12,-124 Z" fill="url(#redAccent)" />
+    <!-- Blue cockpit -->
+    <path d="M0,-76 L16,-24 L12,26 L-12,26 L-16,-24 Z" fill="url(#blueCanopy)" />
+    <!-- Engine glow -->
+    <ellipse cx="0" cy="134" rx="18" ry="10" fill="#38bdf8" opacity="0.85" />
+    <ellipse cx="0" cy="132" rx="10" ry="6" fill="#ffffff" />
+  </g>
+</svg>

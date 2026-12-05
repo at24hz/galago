@@ -1,0 +1,16 @@
+{
+  "name": "galago",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Classic Galaga arcade game recreated as a crisp high-resolution vector PWA",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}
